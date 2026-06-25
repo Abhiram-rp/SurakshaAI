@@ -1,0 +1,192 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap');
+
+:host {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  background: #FBF9F6;
+  min-height: 100vh;
+  color: #1B3A3A;
+}
+
+.view-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.btn-primary {
+  background: #2D6A6A;
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.3rem;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: #1B3A3A;
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid #C9C5B8;
+  color: #1B3A3A;
+  padding: 0.6rem 1.3rem;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.rx-document {
+  background: #fff;
+  border: 1px solid #E5E1D8;
+  border-radius: 10px;
+  padding: 2.5rem;
+}
+
+.rx-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.clinic-name {
+  font-family: 'Fraunces', serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin: 0 0 0.3rem;
+}
+
+.clinic-detail {
+  font-size: 0.85rem;
+  color: #6B6B63;
+  margin: 0.1rem 0;
+}
+
+.meta-block {
+  text-align: right;
+}
+
+.doctor-name {
+  font-weight: 600;
+  margin: 0 0 0.2rem;
+}
+
+.generated-date {
+  font-size: 0.85rem;
+  color: #6B6B63;
+  margin: 0;
+}
+
+.rx-divider {
+  border: none;
+  border-top: 1px solid #E5E1D8;
+  margin: 1.5rem 0;
+}
+
+.patient-strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.75rem;
+  color: #6B6B63;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.field-value {
+  display: block;
+  font-weight: 500;
+  margin-top: 0.15rem;
+}
+
+.rx-section {
+  margin-bottom: 1.5rem;
+}
+
+.section-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+  color: #2D6A6A;
+}
+
+.rx-symbol {
+  font-size: 1.15rem;
+}
+
+.section-body {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.medicine-list {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+
+.medicine-list li {
+  margin-bottom: 0.6rem;
+}
+
+.medicine-name {
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+
+.medicine-detail {
+  color: #6B6B63;
+  font-size: 0.9rem;
+}
+
+.signature-block {
+  margin-top: 3rem;
+  width: 220px;
+  margin-left: auto;
+  text-align: center;
+}
+
+.signature-line {
+  border-top: 1px solid #1B3A3A;
+  margin-bottom: 0.4rem;
+}
+
+.signature-label {
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+/* Print styles: strip everything except the document itself */
+@media print {
+  :host {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .view-page {
+    max-width: none;
+    padding: 0;
+  }
+  .rx-document {
+    border: none;
+    border-radius: 0;
+    padding: 0;
+  }
+  .clinic-name, .section-title {
+    color: #000 !important;
+  }
+}

@@ -1,0 +1,99 @@
+<div class="container mt-4">
+<div class="page-wrapper">
+
+  <div class="row align-items-center mb-3">
+    
+    <div class="col text-start">
+      <button class="btn btn-primary" (click)="goHome()">
+        Back to Dashboard
+      </button>
+    </div>
+    
+    <div class="col text-center">
+      <h2 class="mb-0">Patients</h2>
+    </div>
+    
+    <div class="col text-end">
+      <button class="btn btn-primary" (click)="goToAddPatient()">
+        + Add Patient
+      </button>
+    </div>
+    </div>
+  </div>
+  
+  <app-patient-filter (filterChange)="onFilterChange($event)" />
+
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="filteredPatients$ | async as filteredPatients; else loading">
+
+    <div *ngIf="filteredPatients.length === 0" class="alert alert-info">
+      No patients found.
+    </div>
+
+    <table *ngIf="filteredPatients.length > 0" class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Gender</th>
+          <th>Phone</th>
+          <th>Allergies</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let patient of filteredPatients">
+          <td>{{ patient.name }}</td>
+          <td>{{ patient.age }}</td>
+          <td>{{ patient.gender }}</td>
+          <td>{{ patient.phone }}</td>
+          <td>
+            <span *ngIf="patient.allergies?.length; else noAllergies">
+              {{ patient.allergies.join(', ') }}
+            </span>
+            <ng-template #noAllergies>
+              <span class="text-muted">None</span>
+            </ng-template>
+          </td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary me-2" (click)="goToViewPatient(patient)">
+              View
+            </button>
+            <button class="btn btn-sm btn-outline-secondary me-2" (click)="goToEditPatient(patient)">
+              Edit
+            </button>
+            <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(patient)">
+              Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  </ng-container>
+
+  <ng-template #loading>
+    <div class="text-center my-4">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+  </ng-template>
+
+</div>
+
+<!-- Delete confirmation modal -->
+<div *ngIf="patientPendingDelete$ | async as patientPendingDelete" class="modal-backdrop-custom">
+  <div class="modal-box">
+    <h5>Confirm Delete</h5>
+    <p>
+      Are you sure you want to delete <strong>{{ patientPendingDelete.name }}</strong>?
+      This action cannot be undone.
+    </p>
+    <div class="d-flex justify-content-end gap-2">
+      <button class="btn btn-secondary" (click)="cancelDelete()">Cancel</button>
+      <button class="btn btn-danger" (click)="deletePatient()">Delete</button>
+    </div>
+  </div>
+</div>

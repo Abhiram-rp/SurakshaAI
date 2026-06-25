@@ -1,0 +1,244 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap');
+
+:host {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  background: #FBF9F6;
+  min-height: 100vh;
+  color: #1B3A3A;
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+
+.dashboard-body {
+  display: flex;
+  flex: 1;
+}
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: #1B3A3A;
+  padding: 1.75rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sidebar-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #8FB3AC;
+  margin: 0 0 0.75rem 0.5rem;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: transparent;
+  border: none;
+  color: #E8E5DA;
+  padding: 0.65rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.action-btn:hover {
+  background: #2D6A6A;
+  color: #FFFFFF;
+}
+
+.action-icon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #C9A96E;
+  flex-shrink: 0;
+}
+
+.main-content {
+  flex: 1;
+  padding: 1.75rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.appointments-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E1D8;
+  border-left: 4px solid #E8634A;
+  border-radius: 10px;
+  padding: 1.5rem 1.75rem;
+}
+
+.appointments-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.appointments-header h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0;
+  color: #1B3A3A;
+}
+
+.appointments-count {
+  font-size: 0.85rem;
+  color: #E8634A;
+  font-weight: 500;
+}
+
+.appointments-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.appointment-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 1fr 110px;
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #F1EEE4;
+  font-size: 0.9rem;
+  align-items: center;
+}
+
+.appointment-row:last-child {
+  border-bottom: none;
+}
+
+.appt-time {
+  font-weight: 600;
+  color: #1B3A3A;
+}
+
+.appt-patient {
+  font-weight: 500;
+}
+
+.appt-procedure {
+  color: #6B6B63;
+}
+
+.appt-dentist {
+  color: #6B6B63;
+  text-align: right;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E1D8;
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: #6B6B63;
+}
+
+.stat-value {
+  font-family: 'Fraunces', serif;
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #1B3A3A;
+}
+
+.stat-trend {
+  font-size: 0.78rem;
+  color: #6B6B63;
+}
+
+.stat-trend-positive {
+  color: #2D6A6A;
+}
+
+.stat-trend-warning {
+  color: #E8634A;
+}
+
+.performance-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E1D8;
+  border-radius: 10px;
+  padding: 1.5rem 1.75rem;
+}
+
+.performance-card h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 1rem;
+  color: #1B3A3A;
+}
+
+.performance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.performance-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.performance-value {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #2D6A6A;
+}
+
+.performance-label {
+  font-size: 0.8rem;
+  color: #6B6B63;
+}
+
+@media (max-width: 900px) {
+  .dashboard-body {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .action-btn {
+    white-space: nowrap;
+  }
+  .appointment-row {
+    grid-template-columns: 60px 1fr 1fr;
+  }
+  .appt-dentist {
+    display: none;
+  }
+  .performance-grid {
+    grid-template-columns: 1fr;
+  }
+}

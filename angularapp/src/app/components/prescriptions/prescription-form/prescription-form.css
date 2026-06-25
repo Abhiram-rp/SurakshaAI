@@ -1,0 +1,50 @@
+.patient-result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #E5E1D8;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.patient-result-row:hover {
+  background: #F1EEE4;
+  border-color: #2D6A6A;
+}
+
+.patient-name {
+  font-weight: 500;
+}
+
+.patient-meta {
+  font-size: 0.85rem;
+  color: #6B6B63;
+}
+
+.patient-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #E1F0EC;
+  border: 1px solid #2D6A6A;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.medicine-card {
+  background: #FBF9F6;
+  border: 1px solid #E5E1D8;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.form-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+}

@@ -1,0 +1,166 @@
+<div class="container mt-4" style="max-width: 700px;">
+
+  <!-- Step: choice -->
+  <ng-container *ngIf="step === 'choice'">
+    <h2 class="mb-4">Write prescription</h2>
+    <p class="text-muted mb-4">Is this prescription for a new patient or an existing one?</p>
+
+    <div class="d-flex gap-3">
+      <button class="btn btn-outline-primary flex-fill py-3" (click)="chooseExisting()">
+        Existing patient
+      </button>
+      <button class="btn btn-outline-primary flex-fill py-3" (click)="chooseNew()">
+        New patient
+      </button>
+    </div>
+
+    <button class="btn btn-primary btn-sm mt-3" (click)="onCancel()">Cancel</button>
+  </ng-container>
+
+  <!-- Step: search-existing -->
+  <ng-container *ngIf="step === 'search-existing'">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="mb-0">Find patient</h2>
+      <button class="btn btn-link" (click)="goToChoice()">← Back</button>
+    </div>
+
+    <app-patient-filter (filterChange)="onFilterChange($event)" />
+
+    <div *ngIf="filteredPatients$ | async as filteredPatients">
+      <div *ngIf="filteredPatients.length === 0" class="alert alert-info">
+        No patients found.
+      </div>
+
+      <button *ngFor="let patient of filteredPatients"
+              class="patient-result-row"
+              (click)="selectExistingPatient(patient)">
+        <span class="patient-name">{{ patient.name }}</span>
+        <span class="patient-meta">{{ patient.age }} yrs · {{ patient.phone }}</span>
+      </button>
+    </div>
+  </ng-container>
+
+  <!-- Step: new-patient -->
+  <ng-container *ngIf="step === 'new-patient'">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="mb-0">Add new patient</h2>
+      <button class="btn btn-link" (click)="goToChoice()">← Back</button>
+    </div>
+
+    <app-patient-form
+      [embedded]="true"
+      (patientSaved)="onPatientCreated($event)"
+      (cancelled)="onNewPatientCancelled()">
+    </app-patient-form>
+  </ng-container>
+
+  <!-- Step: write-prescription -->
+  <ng-container *ngIf="step === 'write-prescription' && selectedPatient">
+
+    <div class="patient-banner mb-4">
+      <div>
+        <strong>Writing prescription for:</strong> {{ selectedPatient.name }}
+        <span class="text-muted">({{ selectedPatient.age }} yrs, {{ selectedPatient.gender }})</span>
+      </div>
+      <button class="btn btn-sm btn-outline-dark" (click)="changePatient()">Change patient</button>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+    <div *ngIf="fieldErrors.length" class="alert alert-danger">
+      <ul class="mb-0">
+        <li *ngFor="let err of fieldErrors">{{ err }}</li>
+      </ul>
+    </div>
+
+    <form [formGroup]="prescriptionForm" (ngSubmit)="submitPrescription()">
+
+      <div class="mb-3">
+        <label class="form-label">Diagnosis <span class="text-danger">*</span></label>
+        <textarea class="form-control" rows="2" formControlName="diagnosis"
+                  placeholder="e.g. Acute pulpitis, lower right molar"
+                  [class.is-invalid]="prescriptionForm.get('diagnosis')?.invalid && prescriptionForm.get('diagnosis')?.touched">
+        </textarea>
+        <div class="invalid-feedback"
+             *ngIf="prescriptionForm.get('diagnosis')?.invalid && prescriptionForm.get('diagnosis')?.touched">
+          <span *ngIf="prescriptionForm.get('diagnosis')?.errors?.['required']">Diagnosis is required.</span>
+          <span *ngIf="prescriptionForm.get('diagnosis')?.errors?.['maxlength']">Diagnosis cannot exceed 1000 characters.</span>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Advice</label>
+        <textarea class="form-control" rows="2" formControlName="advice"
+                  placeholder="e.g. Avoid hot/cold food for 48 hours">
+        </textarea>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Follow-up date</label>
+        <input type="date" class="form-control" formControlName="followUpDate"
+               [class.is-invalid]="prescriptionForm.get('followUpDate')?.invalid && prescriptionForm.get('followUpDate')?.touched" />
+        <div class="invalid-feedback"
+             *ngIf="prescriptionForm.get('followUpDate')?.invalid && prescriptionForm.get('followUpDate')?.touched">
+          Follow-up date must be in the future.
+        </div>
+      </div>
+
+      <hr class="my-4" />
+
+      <div class="mb-3">
+        <label class="form-label">Medicines (optional)</label>
+
+        <div formArrayName="medicines">
+          <div *ngFor="let med of medicines.controls; let i = index" [formGroupName]="i" class="medicine-card mb-3">
+
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <strong>Medicine {{ i + 1 }}</strong>
+              <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeMedicineField(i)">
+                Remove
+              </button>
+            </div>
+
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label">Medicine name</label>
+                <input type="text" class="form-control" formControlName="medicineName" placeholder="e.g. Amoxicillin" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Dosage</label>
+                <input type="text" class="form-control" formControlName="dosage" placeholder="e.g. 500mg" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Duration (days)</label>
+                <input type="number" class="form-control" formControlName="durationDays" min="1" />
+              </div>
+              <div class="col-md-12">
+                <label class="form-label">Frequency</label>
+                <input type="text" class="form-control" formControlName="frequency" placeholder="e.g. Twice a day" />
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <p *ngIf="medicines.length === 0" class="text-muted small mb-2">
+          No medicines added. This prescription can be diagnosis/advice only, if that's all that's needed.
+        </p>
+
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addMedicineField()">
+          + Add medicine
+        </button>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="isSubmitting">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Saving...' : 'Save and Preview' }}
+        </button>
+      </div>
+
+    </form>
+
+  </ng-container>
+
+</div>
