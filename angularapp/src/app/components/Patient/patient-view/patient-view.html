@@ -8,6 +8,7 @@
         <button class="btn btn-secondary" (click)="goBack()">
           ← Back
         </button>
+        
         <button class="btn btn-primary" (click)="goToEdit()">
           Edit
         </button>
@@ -29,6 +30,16 @@
 
           <dt class="col-sm-4">Phone</dt>
           <dd class="col-sm-8">{{ patient.phone }}</dd>
+
+          <dt class="col-sm-4">Treatment Plan</dt>
+          <dd class="col-sm-8">
+          <app-quadrant-diagram
+            *ngIf="patient.treatmentPlan"
+            [value]="patient.treatmentPlan"
+            [readonly]="true">
+          </app-quadrant-diagram>
+          <span *ngIf="!patient.treatmentPlan" class="text-muted">None</span>
+          </dd>
 
           <dt class="col-sm-4">Allergies</dt>
           <dd class="col-sm-8">
@@ -52,6 +63,9 @@
         </dl>
 
       </div>
+        <button class="btn btn-outline-primary" (click)="goToDiagnosisHistory()">
+            View past diagnoses
+        </button>
     </div>
 
   </ng-container>

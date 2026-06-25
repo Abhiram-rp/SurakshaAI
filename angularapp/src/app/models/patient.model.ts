@@ -4,6 +4,13 @@ export enum Gender{
     Other="OTHER"
 }
 
+export interface TreatmentPlan {
+  quadrant1?: string;   // Upper right
+  quadrant2?: string;   // Upper left
+  quadrant3?: string;   // Lower left
+  quadrant4?: string;   // Lower right
+}
+
 export interface Patient{
 
     id?: string;
@@ -11,6 +18,7 @@ export interface Patient{
     age: number;
     gender: Gender;
     phone: string;
+    treatmentPlan?: TreatmentPlan;
     allergies: string[];
     medicalHistoryNotes: string;
 }

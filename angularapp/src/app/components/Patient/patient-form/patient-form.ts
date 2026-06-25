@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PatientService } from '../../../services/patient/patient-service';
-import { Patient, Gender } from '../../../models/patient.model';
+import { Patient, Gender, TreatmentPlan } from '../../../models/patient.model';
+import { QuadrantDiagram } from '../quadrant-diagram/quadrant-diagram';
 
 @Component({
   selector: 'app-patient-form',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, QuadrantDiagram],
   templateUrl: './patient-form.html',
   styleUrl: './patient-form.css'
 })
@@ -30,6 +31,12 @@ export class PatientForm implements OnInit {
     age: [null, [Validators.required, Validators.min(0), Validators.max(150)]],
     gender: ['', Validators.required],
     phone: ['', [Validators.required, Validators.pattern(/^\+?[0-9]{7,15}$/)]],
+    treatmentPlan: this.fb.group({
+    quadrant1: ['', Validators.maxLength(1000)],
+    quadrant2: ['', Validators.maxLength(1000)],
+    quadrant3: ['', Validators.maxLength(1000)],
+    quadrant4: ['', Validators.maxLength(1000)]
+  }),
     allergies: this.fb.array([]),
     medicalHistoryNotes: ['', Validators.maxLength(2000)]
   });
@@ -68,6 +75,7 @@ export class PatientForm implements OnInit {
           age: patient.age,
           gender: patient.gender,
           phone: patient.phone,
+          treatmentPlan: patient.treatmentPlan || {},
           medicalHistoryNotes: patient.medicalHistoryNotes
         });
 
@@ -95,6 +103,10 @@ export class PatientForm implements OnInit {
     this.allergies.removeAt(index);
   }
 
+  onTreatmentPlanChange(plan: TreatmentPlan): void {
+  this.patientForm.get('treatmentPlan')?.setValue(plan);
+  }
+
   onSubmit(): void {
     this.errorMessage = '';
     this.fieldErrors = [];
@@ -114,6 +126,7 @@ export class PatientForm implements OnInit {
       age: formValue.age,
       gender: formValue.gender,
       phone: formValue.phone,
+      treatmentPlan: formValue.treatmentPlan,
       allergies: formValue.allergies.filter((a: string) => !!a?.trim()),
       medicalHistoryNotes: formValue.medicalHistoryNotes || ''
     };
