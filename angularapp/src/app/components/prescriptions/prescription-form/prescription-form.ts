@@ -9,6 +9,7 @@ import { PrescriptionService } from '../../../services/prescription/prescription
 import { Patient, PatientFilterCriteria } from '../../../models/patient.model';
 import { BehaviorSubject, Observable, combineLatest, map } from 'rxjs';
 import { Prescription } from '../../../models/prescription.model';
+import { ToastService } from '../../../services/toast/toast-service';
 
 type WizardStep = 'choice' | 'search-existing' | 'new-patient' | 'write-prescription';
 
@@ -25,6 +26,7 @@ export class PrescriptionForm {
   private patientService = inject(PatientService);
   private prescriptionService = inject(PrescriptionService);
   private router = inject(Router);
+  private toastService = inject(ToastService);
 
   step: WizardStep = 'choice';
 
@@ -33,7 +35,7 @@ export class PrescriptionForm {
   // Existing-patient search state
   private allPatients$ = this.patientService.getAllPatients();
   private filterCriteria$ = new BehaviorSubject<PatientFilterCriteria>({
-    searchTerm: '', minAge: null, maxAge: null
+    searchTerm: '', minAge: null, maxAge: null, treatmentType: ''
   });
 
   filteredPatients$: Observable<Patient[]> = combineLatest([
@@ -148,11 +150,13 @@ export class PrescriptionForm {
     this.prescriptionService.createPrescription(payload).subscribe({
       next: (savedPrescription) => {
         this.isSubmitting = false;
+        this.toastService.showSuccess('Prescription saved successfully');
         this.router.navigate(['/prescriptions',savedPrescription.id,'view']);
       },
       error: (err) => {
         this.isSubmitting = false;
         this.handleSubmitError(err);
+        this.toastService.showError(this.errorMessage || 'Failed to save prescription');
         this.cdr.markForCheck();
       }
     });

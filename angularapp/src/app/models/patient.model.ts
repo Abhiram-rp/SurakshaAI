@@ -9,6 +9,7 @@ export interface TreatmentPlan {
   quadrant2?: string;   // Upper left
   quadrant3?: string;   // Lower left
   quadrant4?: string;   // Lower right
+  notes?: string;
 }
 
 export interface Patient{
@@ -27,4 +28,5 @@ export interface PatientFilterCriteria {
   searchTerm: string;
   minAge: number | null;
   maxAge: number | null;
+  treatmentType: string;
 }

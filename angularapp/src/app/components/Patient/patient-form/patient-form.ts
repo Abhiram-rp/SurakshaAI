@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PatientService } from '../../../services/patient/patient-service';
 import { Patient, Gender, TreatmentPlan } from '../../../models/patient.model';
 import { QuadrantDiagram } from '../quadrant-diagram/quadrant-diagram';
+import { ToastService } from '../../../services/toast/toast-service';
 
 @Component({
   selector: 'app-patient-form',
@@ -19,6 +20,9 @@ export class PatientForm implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
+  private toastService = inject(ToastService);
+
+  showTreatmentPlan = false;
 
   // When true, this form is embedded in another flow (e.g. the prescription wizard).
   // On success it emits patientSaved instead of navigating away.
@@ -26,20 +30,15 @@ export class PatientForm implements OnInit {
   @Output() patientSaved = new EventEmitter<Patient>();
   @Output() cancelled = new EventEmitter<void>();
 
-  patientForm: FormGroup = this.fb.group({
-    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-    age: [null, [Validators.required, Validators.min(0), Validators.max(150)]],
-    gender: ['', Validators.required],
-    phone: ['', [Validators.required, Validators.pattern(/^\+?[0-9]{7,15}$/)]],
-    treatmentPlan: this.fb.group({
-    quadrant1: ['', Validators.maxLength(1000)],
-    quadrant2: ['', Validators.maxLength(1000)],
-    quadrant3: ['', Validators.maxLength(1000)],
-    quadrant4: ['', Validators.maxLength(1000)]
-  }),
-    allergies: this.fb.array([]),
-    medicalHistoryNotes: ['', Validators.maxLength(2000)]
-  });
+ patientForm: FormGroup = this.fb.group({
+  name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+  age: [null, [Validators.required, Validators.min(0), Validators.max(150)]],
+  gender: ['', Validators.required],
+  phone: ['', [Validators.required, Validators.pattern(/^\+?[0-9]{7,15}$/)]],
+  allergies: this.fb.array([]),
+  medicalHistoryNotes: ['', Validators.maxLength(2000)],
+  treatmentPlan: this.fb.control<TreatmentPlan | null>(null)
+});
 
   isEditMode = false;
   patientId: string | null = null;
@@ -75,9 +74,11 @@ export class PatientForm implements OnInit {
           age: patient.age,
           gender: patient.gender,
           phone: patient.phone,
-          treatmentPlan: patient.treatmentPlan || {},
-          medicalHistoryNotes: patient.medicalHistoryNotes
+          medicalHistoryNotes: patient.medicalHistoryNotes,
+          treatmentPlan: patient.treatmentPlan ?? null
         });
+
+        this.showTreatmentPlan = !!patient.treatmentPlan;
 
         this.allergies.clear();
         (patient.allergies || []).forEach(allergy =>
@@ -103,8 +104,18 @@ export class PatientForm implements OnInit {
     this.allergies.removeAt(index);
   }
 
-  onTreatmentPlanChange(plan: TreatmentPlan): void {
+  addNewTreatmentPlan(): void {
+    this.showTreatmentPlan = true;
+    this.patientForm.get('treatmentPlan')?.setValue({});
+  }
+
+  onTreatmentPlanChange(plan: TreatmentPlan | null): void {
   this.patientForm.get('treatmentPlan')?.setValue(plan);
+
+      if (plan === null) {
+        // Checkbox cleared the plan - collapse back to just the button
+        this.showTreatmentPlan = false;
+      }
   }
 
   onSubmit(): void {
@@ -126,9 +137,9 @@ export class PatientForm implements OnInit {
       age: formValue.age,
       gender: formValue.gender,
       phone: formValue.phone,
-      treatmentPlan: formValue.treatmentPlan,
       allergies: formValue.allergies.filter((a: string) => !!a?.trim()),
-      medicalHistoryNotes: formValue.medicalHistoryNotes || ''
+      medicalHistoryNotes: formValue.medicalHistoryNotes || '',
+      treatmentPlan: formValue.treatmentPlan
     };
 
     const request = this.isEditMode && this.patientId
@@ -141,12 +152,16 @@ export class PatientForm implements OnInit {
         if (this.embedded) {
           this.patientSaved.emit(savedPatient);
         } else {
-          this.router.navigate(['/patients']);
+            this.toastService.showSuccess(
+            this.isEditMode ? 'Patient details edited successfully' : 'Patient added successfully'
+              );
+            this.router.navigate(['/patients']);
         }
       },
       error: (err) => {
         this.isSubmitting = false;
         this.handleSubmitError(err);
+        this.toastService.showError(this.errorMessage || 'Failed to save patient');
         this.cdr.markForCheck();
       }
     });

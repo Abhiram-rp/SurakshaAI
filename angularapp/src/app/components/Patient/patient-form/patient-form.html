@@ -97,10 +97,20 @@
 
     <div class="mb-3">
       <label class="form-label">Treatment plan (optional)</label>
+
       <app-quadrant-diagram
+        *ngIf="showTreatmentPlan"
         [value]="patientForm.get('treatmentPlan')?.value"
         (valueChange)="onTreatmentPlanChange($event)">
       </app-quadrant-diagram>
+
+      <button
+        *ngIf="!showTreatmentPlan"
+        type="button"
+        class="btn btn-sm btn-outline-secondary"
+        (click)="addNewTreatmentPlan()">
+        + Add new treatment plan
+      </button>
     </div>
 
     <div class="d-flex justify-content-end gap-2">

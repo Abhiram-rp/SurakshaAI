@@ -1,11 +1,15 @@
-import { Component, inject } from '@angular/core';
-import { Prescription } from '../../../models/prescription.model';
-import { Patient } from '../../../models/patient.model';
+import { Component, inject, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, switchMap } from 'rxjs';
+import { map } from 'rxjs/operators';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
+import { Patient } from '../../../models/patient.model';
+import { Prescription } from '../../../models/prescription.model';
 import { PatientService } from '../../../services/patient/patient-service';
 import { PrescriptionService } from '../../../services/prescription/prescription-service';
-import { Observable, switchMap, map } from 'rxjs';
+import { ToastService } from '../../../services/toast/toast-service';
 
 interface PrescriptionViewData {
   prescription: Prescription;
@@ -16,22 +20,27 @@ interface PrescriptionViewData {
   selector: 'app-prescription-view',
   imports: [CommonModule],
   templateUrl: './prescription-view.html',
-  styleUrl: './prescription-view.css',
+  styleUrl: './prescription-view.css'
 })
 export class PrescriptionView {
 
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
   private patientService = inject(PatientService);
   private prescriptionService = inject(PrescriptionService);
+  private toastService = inject(ToastService);
 
-  // Hardcoded clinic details - move to a config/settings service once one exists
+  @ViewChild('rxDocument') rxDocumentRef!: ElementRef<HTMLElement>;
+
   clinicName = 'Suraksha Dental Clinic';
-  clinicAddress = ' Krishna Complex, Sri, Shivananda Nagar, Vijayanagar, Bengaluru, Karnataka 560072';
+  clinicAddressLine1 = 'Krishna Complex, Sri, Shivananda Nagar,';
+  clinicAddressLine2 = 'Vijayanagar, Bengaluru, Karnataka 560072';
   clinicContact = '+91 9741104144';
   doctorName = 'Dr. Shubha NC, BDS';
 
   generatedAt = new Date();
+  pdfStatus: 'idle' | 'generating' | 'done' = 'idle';
 
   prescriptionId: string = this.route.snapshot.paramMap.get('id') ?? '';
 
@@ -45,20 +54,63 @@ export class PrescriptionView {
       )
     );
 
-  print(): void {
-    document.body.classList.add('printing-prescription');
-    window.print();
+    async generatePdf(): Promise<void> {
+    const element = this.rxDocumentRef?.nativeElement;
+    if (!element) {
+      return;
+    }
 
-    // Cleanup after the print dialog closes (afterprint fires on both print and cancel)
-    const cleanup = () => {
-      document.body.classList.remove('printing-prescription');
-      window.removeEventListener('afterprint', cleanup);
-    };
-    window.addEventListener('afterprint', cleanup);
+    this.pdfStatus = 'generating';
+    this.cdr.markForCheck();
+
+    try {
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        backgroundColor: '#ffffff'
+      });
+
+      const imgData = canvas.toDataURL('image/png');
+
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'pt',
+        format: 'a4'
+      });
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      const imgWidth = pageWidth;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let positionY = 0;
+
+      pdf.addImage(imgData, 'PNG', 0, positionY, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 0) {
+        positionY = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, positionY, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      const fileName = `prescription-${this.prescriptionId}.pdf`;
+      pdf.save(fileName);
+
+      this.pdfStatus = 'done';
+      this.toastService.showSuccess('PDF printed.');
+      this.cdr.markForCheck();
+    } catch (err) {
+      console.error('Failed to generate PDF', err);
+      this.toastService.showError('Failed to generate PDF');
+      this.cdr.markForCheck();
+      // pdfStatus deliberately stays 'generating' per your earlier request
+    }
   }
 
   goBack(): void {
     this.router.navigate(['/']);
   }
-
 }

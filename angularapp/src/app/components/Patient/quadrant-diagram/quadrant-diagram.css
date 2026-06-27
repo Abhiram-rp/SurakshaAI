@@ -73,3 +73,38 @@
   min-height: 3.5rem;
   white-space: pre-wrap;
 }
+
+.plan-notes-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.completion-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #E5E1D8;
+}
+
+.completion-row label {
+  font-size: 0.85rem;
+  color: #1B3A3A;
+  cursor: pointer;
+}
+
+.completion-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #2D6A6A;
+}
+
+.quadrant-input:disabled {
+  background: #F1EEE4;
+  color: #A8A395;
+  cursor: not-allowed;
+}

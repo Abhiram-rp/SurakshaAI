@@ -3,37 +3,37 @@
   <div class="arch-label">Upper</div>
 
   <div class="quadrant-row">
-    <!-- Q2 - Upper Left (viewer's left) -->
-    <div class="quadrant-cell quadrant-upper-left">
-      <span class="quadrant-tag">Q2 · Upper Left</span>
+    <div class="quadrant-cell quadrant-upper-right">
+      <span class="quadrant-tag">Q2 · Upper Right</span>
       <textarea
         *ngIf="!readonly"
         class="quadrant-input"
         rows="3"
-        placeholder="Notes for upper left..."
-        [value]="value.quadrant2 || ''"
+        [disabled]="isComplete"
+        placeholder="Notes for upper right..."
+        [value]="value?.quadrant2 || ''"
         (input)="onQuadrantChange('quadrant2', $any($event.target).value)">
       </textarea>
       <p *ngIf="readonly" class="quadrant-readonly-text">
-        {{ value.quadrant2 || 'No notes' }}
+        {{ value?.quadrant2 || 'No notes' }}
       </p>
     </div>
 
     <div class="arch-midline"></div>
 
-    <!-- Q1 - Upper Right (viewer's right) -->
-    <div class="quadrant-cell quadrant-upper-right">
-      <span class="quadrant-tag">Q1 · Upper Right</span>
+    <div class="quadrant-cell quadrant-upper-left">
+      <span class="quadrant-tag">Q1 · Upper Left</span>
       <textarea
         *ngIf="!readonly"
         class="quadrant-input"
         rows="3"
-        placeholder="Notes for upper right..."
-        [value]="value.quadrant1 || ''"
+        [disabled]="isComplete"
+        placeholder="Notes for upper left..."
+        [value]="value?.quadrant1 || ''"
         (input)="onQuadrantChange('quadrant1', $any($event.target).value)">
       </textarea>
       <p *ngIf="readonly" class="quadrant-readonly-text">
-        {{ value.quadrant1 || 'No notes' }}
+        {{ value?.quadrant1 || 'No notes' }}
       </p>
     </div>
   </div>
@@ -41,41 +41,68 @@
   <div class="arch-horizontal-line"></div>
 
   <div class="quadrant-row">
-    <!-- Q3 - Lower Left -->
-    <div class="quadrant-cell quadrant-lower-left">
-      <span class="quadrant-tag">Q3 · Lower Left</span>
+    <div class="quadrant-cell quadrant-lower-right">
+      <span class="quadrant-tag">Q3 · Lower Right</span>
       <textarea
         *ngIf="!readonly"
         class="quadrant-input"
         rows="3"
-        placeholder="Notes for lower left..."
-        [value]="value.quadrant3 || ''"
+        [disabled]="isComplete"
+        placeholder="Notes for lower right..."
+        [value]="value?.quadrant3 || ''"
         (input)="onQuadrantChange('quadrant3', $any($event.target).value)">
       </textarea>
       <p *ngIf="readonly" class="quadrant-readonly-text">
-        {{ value.quadrant3 || 'No notes' }}
+        {{ value?.quadrant3 || 'No notes' }}
       </p>
     </div>
 
     <div class="arch-midline"></div>
 
-    <!-- Q4 - Lower Right -->
-    <div class="quadrant-cell quadrant-lower-right">
-      <span class="quadrant-tag">Q4 · Lower Right</span>
+    <div class="quadrant-cell quadrant-lower-left">
+      <span class="quadrant-tag">Q4 · Lower Left</span>
       <textarea
         *ngIf="!readonly"
         class="quadrant-input"
         rows="3"
-        placeholder="Notes for lower right..."
-        [value]="value.quadrant4 || ''"
+        [disabled]="isComplete"
+        placeholder="Notes for lower left..."
+        [value]="value?.quadrant4 || ''"
         (input)="onQuadrantChange('quadrant4', $any($event.target).value)">
       </textarea>
       <p *ngIf="readonly" class="quadrant-readonly-text">
-        {{ value.quadrant4 || 'No notes' }}
+        {{ value?.quadrant4 || 'No notes' }}
       </p>
     </div>
   </div>
 
   <div class="arch-label">Lower</div>
+
+  <!-- General notes -->
+  <div class="plan-notes-cell">
+    <span class="quadrant-tag">Notes</span>
+    <textarea
+      *ngIf="!readonly"
+      class="quadrant-input"
+      rows="2"
+      [disabled]="isComplete"
+      placeholder="Overall treatment plan notes..."
+      [value]="value?.notes || ''"
+      (input)="onQuadrantChange('notes', $any($event.target).value)">
+    </textarea>
+    <p *ngIf="readonly" class="quadrant-readonly-text">
+      {{ value?.notes || 'No notes' }}
+    </p>
+  </div>
+
+  <!-- Treatment complete checkbox -->
+  <div class="completion-row" *ngIf="!readonly">
+    <input
+      type="checkbox"
+      id="treatment-complete"
+      [checked]="isComplete"
+      (change)="onCompletionToggle($any($event.target).checked)" />
+    <label for="treatment-complete">Treatment completed (clears the current plan)</label>
+  </div>
 
 </div>

@@ -17,19 +17,21 @@ export class PatientFilter {
     this.filterForm = this.fb.group({
       searchTerm: [''],
       minAge: [null],
-      maxAge: [null]
+      maxAge: [null],
+      treatmentType: ['']
     });
 
     this.filterForm.valueChanges.subscribe(value => {
       this.filterChange.emit({
         searchTerm: (value.searchTerm || '').trim(),
         minAge: value.minAge !== null && value.minAge !== '' ? Number(value.minAge) : null,
-        maxAge: value.maxAge !== null && value.maxAge !== '' ? Number(value.maxAge) : null
+        maxAge: value.maxAge !== null && value.maxAge !== '' ? Number(value.maxAge) : null,
+        treatmentType: (value.treatmentType || '').trim()
       });
     });
   }
 
   clearFilters(): void {
-    this.filterForm.reset({ searchTerm: '', minAge: null, maxAge: null });
+    this.filterForm.reset({ searchTerm: '', minAge: null, maxAge: null, treatmentType: '' });
   }
 }

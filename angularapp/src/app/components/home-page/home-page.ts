@@ -30,11 +30,11 @@ export class HomePage {
 
   quickActions: QuickAction[] = [
     { label: 'Add new patient', icon: 'patient', route: '/patients/new' },
-    { label: 'Upload X-ray / doc', icon: 'upload', route: '/uploads/new' },
+    // { label: 'Upload X-ray / doc', icon: 'upload', route: '/uploads/new' },
     { label: 'View patient list', icon: 'list', route: '/patients' },
-    { label: 'Schedule appointment', icon: 'calendar', route: '/appointments/new' },
+    // { label: 'Schedule appointment', icon: 'calendar', route: '/appointments/new' },
     { label: 'Write prescription', icon: 'prescription', route: '/prescriptions/new' },
-    { label: 'Record payment', icon: 'payment', route: '/payments/new' }
+    // { label: 'Record payment', icon: 'payment', route: '/payments/new' }
   ];
 
   // Dummy data - replace with real service calls once those endpoints exist

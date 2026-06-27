@@ -122,19 +122,46 @@
             <div class="row g-2">
               <div class="col-md-6">
                 <label class="form-label">Medicine name</label>
-                <input type="text" class="form-control" formControlName="medicineName" placeholder="e.g. Amoxicillin" />
+                <input type="text" class="form-control" formControlName="medicineName"
+                      placeholder="e.g. Amoxicillin"
+                      [class.is-invalid]="med.get('medicineName')?.invalid && med.get('medicineName')?.touched" />
+                <div class="invalid-feedback"
+                    *ngIf="med.get('medicineName')?.invalid && med.get('medicineName')?.touched">
+                  Medicine name cannot be empty.
+                </div>
               </div>
+
               <div class="col-md-3">
                 <label class="form-label">Dosage</label>
-                <input type="text" class="form-control" formControlName="dosage" placeholder="e.g. 500mg" />
+                <input type="text" class="form-control" formControlName="dosage"
+                      placeholder="e.g. 500mg"
+                      [class.is-invalid]="med.get('dosage')?.invalid && med.get('dosage')?.touched" />
+                <div class="invalid-feedback"
+                    *ngIf="med.get('dosage')?.invalid && med.get('dosage')?.touched">
+                  Dosage cannot be empty.
+                </div>
               </div>
+
               <div class="col-md-3">
                 <label class="form-label">Duration (days)</label>
-                <input type="number" class="form-control" formControlName="durationDays" min="1" />
+                <input type="number" class="form-control" formControlName="durationDays" min="1"
+                      [class.is-invalid]="med.get('durationDays')?.invalid && med.get('durationDays')?.touched" />
+                <div class="invalid-feedback"
+                    *ngIf="med.get('durationDays')?.invalid && med.get('durationDays')?.touched">
+                  <span *ngIf="med.get('durationDays')?.errors?.['required']">Duration cannot be empty.</span>
+                  <span *ngIf="med.get('durationDays')?.errors?.['min']">Duration must be at least 1 day.</span>
+                </div>
               </div>
+
               <div class="col-md-12">
                 <label class="form-label">Frequency</label>
-                <input type="text" class="form-control" formControlName="frequency" placeholder="e.g. Twice a day" />
+                <input type="text" class="form-control" formControlName="frequency"
+                      placeholder="e.g. Twice a day"
+                      [class.is-invalid]="med.get('frequency')?.invalid && med.get('frequency')?.touched" />
+                <div class="invalid-feedback"
+                    *ngIf="med.get('frequency')?.invalid && med.get('frequency')?.touched">
+                  Frequency cannot be empty.
+                </div>
               </div>
             </div>
 
