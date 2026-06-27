@@ -1,5 +1,6 @@
 package com.backend.SurakshaDental.model;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -39,6 +40,9 @@ public class Patient {
     )
     @Indexed
     private String phone;
+
+    @Valid
+    private TreatmentPlan treatmentPlan;
 
     private List<String> allergies;
 

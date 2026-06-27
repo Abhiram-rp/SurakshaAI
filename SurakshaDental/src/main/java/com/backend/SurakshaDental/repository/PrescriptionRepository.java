@@ -12,4 +12,6 @@ public interface PrescriptionRepository extends MongoRepository<Prescription, St
     List<Prescription> findByPatientId(String patientId);
 
     List<Prescription> findByPatientIdOrderByCreatedDateDesc(String patientId);
+
+    void deleteByPatientId(String patientId);
 }

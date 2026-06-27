@@ -1,8 +1,8 @@
 package com.backend.SurakshaDental.service;
-
 import com.backend.SurakshaDental.exception.PatientNotFoundException;
 import com.backend.SurakshaDental.model.Patient;
 import com.backend.SurakshaDental.repository.PatientRepository;
+import com.backend.SurakshaDental.repository.PrescriptionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -10,13 +10,13 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class PatientServiceImpl implements PatientService{
+public class PatientServiceImpl implements PatientService {
+
     private final PatientRepository patientRepository;
+    private final PrescriptionRepository prescriptionRepository;
 
     @Override
     public Patient createPatient(Patient patient) {
-        // Ensure id is null so MongoDB generates a new one,
-        // even if the client accidentally sends one.
         patient.setId(null);
         return patientRepository.save(patient);
     }
@@ -43,6 +43,7 @@ public class PatientServiceImpl implements PatientService{
         existingPatient.setPhone(updatedPatient.getPhone());
         existingPatient.setAllergies(updatedPatient.getAllergies());
         existingPatient.setMedicalHistoryNotes(updatedPatient.getMedicalHistoryNotes());
+        existingPatient.setTreatmentPlan(updatedPatient.getTreatmentPlan());
 
         return patientRepository.save(existingPatient);
     }
@@ -52,6 +53,11 @@ public class PatientServiceImpl implements PatientService{
         if (!patientRepository.existsById(id)) {
             throw new PatientNotFoundException(id);
         }
+
+        // Cascade delete: remove all prescriptions tied to this patient first,
+        // so no orphaned records remain once the patient itself is gone.
+        prescriptionRepository.deleteByPatientId(id);
+
         patientRepository.deleteById(id);
     }
 }
