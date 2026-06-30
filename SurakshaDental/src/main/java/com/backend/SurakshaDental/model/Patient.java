@@ -42,7 +42,7 @@ public class Patient {
     private String phone;
 
     @Valid
-    private TreatmentPlan treatmentPlan;
+    private QuadrantNotes treatmentPlan;
 
     private List<String> allergies;
 

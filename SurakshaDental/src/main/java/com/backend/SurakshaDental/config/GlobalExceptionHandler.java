@@ -2,7 +2,7 @@ package com.backend.SurakshaDental.config;
 
 import com.backend.SurakshaDental.dto.ErrorResponse;
 import com.backend.SurakshaDental.exception.PatientNotFoundException;
-import com.backend.SurakshaDental.exception.PrescriptionNotFoundException;
+import com.backend.SurakshaDental.exception.RecordOfVisitNotFoundException;
 import com.mongodb.MongoException;
 import com.mongodb.MongoSocketException;
 import com.mongodb.MongoTimeoutException;
@@ -34,9 +34,9 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request, null);
     }
 
-    @ExceptionHandler(PrescriptionNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handlePrescriptionNotFound(
-            PrescriptionNotFoundException ex, HttpServletRequest request) {
+    @ExceptionHandler(RecordOfVisitNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleRecordOfVisitNotFound(
+            RecordOfVisitNotFoundException ex, HttpServletRequest request) {
 
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request, null);
     }

@@ -10,8 +10,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class TreatmentPlan {
-
+public class QuadrantNotes {
     @Size(max = 1000, message = "Quadrant 1 notes cannot exceed 1000 characters")
     private String quadrant1;   // Upper right
 
@@ -24,6 +23,6 @@ public class TreatmentPlan {
     @Size(max = 1000, message = "Quadrant 4 notes cannot exceed 1000 characters")
     private String quadrant4;   // Lower right
 
-    @Size(max = 1000, message = "Treatment plan notes cannot exceed 1000 characters")
+    @Size(max = 1000, message = "Notes cannot exceed 1000 characters")
     private String notes;
 }

@@ -2,7 +2,7 @@ package com.backend.SurakshaDental.service;
 import com.backend.SurakshaDental.exception.PatientNotFoundException;
 import com.backend.SurakshaDental.model.Patient;
 import com.backend.SurakshaDental.repository.PatientRepository;
-import com.backend.SurakshaDental.repository.PrescriptionRepository;
+import com.backend.SurakshaDental.repository.RecordOfVisitRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -13,7 +13,7 @@ import java.util.List;
 public class PatientServiceImpl implements PatientService {
 
     private final PatientRepository patientRepository;
-    private final PrescriptionRepository prescriptionRepository;
+    private final RecordOfVisitRepository recordOfVisitRepository;
 
     @Override
     public Patient createPatient(Patient patient) {
@@ -56,7 +56,7 @@ public class PatientServiceImpl implements PatientService {
 
         // Cascade delete: remove all prescriptions tied to this patient first,
         // so no orphaned records remain once the patient itself is gone.
-        prescriptionRepository.deleteByPatientId(id);
+        recordOfVisitRepository.deleteByPatientId(id);
 
         patientRepository.deleteById(id);
     }
