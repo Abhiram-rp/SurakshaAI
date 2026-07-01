@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PrescriptionForm } from './prescription-form';
+import { RecordOfVisitForm } from './record-of-visit-form';
 
-describe('PrescriptionForm', () => {
-  let component: PrescriptionForm;
-  let fixture: ComponentFixture<PrescriptionForm>;
+describe('RecordOfVisitForm', () => {
+  let component: RecordOfVisitForm;
+  let fixture: ComponentFixture<RecordOfVisitForm>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PrescriptionForm],
+      imports: [RecordOfVisitForm],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(PrescriptionForm);
+    fixture = TestBed.createComponent(RecordOfVisitForm);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

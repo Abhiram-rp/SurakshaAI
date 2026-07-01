@@ -1,0 +1,73 @@
+.payment-card {
+  background: #fff;
+  border: 1px solid #E5E1D8;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.payment-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.25rem;
+  background: #FBF9F6;
+  border-bottom: 1px solid #F1EEE4;
+}
+
+.payment-speciality {
+  font-weight: 600;
+  color: #1B3A3A;
+  font-size: 0.95rem;
+  text-transform: capitalize;
+  margin-right: 0.75rem;
+}
+
+.payment-date {
+  font-size: 0.8rem;
+  color: #6B6B63;
+}
+
+.payment-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 20px;
+  background: #FDE8E4;
+  color: #E8634A;
+}
+
+.payment-badge.cleared {
+  background: #E1F0EC;
+  color: #2D6A6A;
+}
+
+.payment-card-body {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 1rem 1.25rem;
+  gap: 1rem;
+}
+
+.payment-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.payment-stat-label {
+  font-size: 0.75rem;
+  color: #6B6B63;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.payment-stat-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1B3A3A;
+}
+
+.balance-zero {
+  color: #2D6A6A;
+}

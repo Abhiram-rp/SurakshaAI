@@ -2,8 +2,8 @@ import { Component, OnInit, ChangeDetectorRef, inject, Output, EventEmitter, Inp
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Gender, Patient, QuadrantNotes } from '../../../models/patient.model';
 import { PatientService } from '../../../services/patient/patient-service';
-import { Patient, Gender, TreatmentPlan } from '../../../models/patient.model';
 import { QuadrantDiagram } from '../quadrant-diagram/quadrant-diagram';
 import { ToastService } from '../../../services/toast/toast-service';
 
@@ -22,23 +22,19 @@ export class PatientForm implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private toastService = inject(ToastService);
 
-  showTreatmentPlan = false;
-
-  // When true, this form is embedded in another flow (e.g. the prescription wizard).
-  // On success it emits patientSaved instead of navigating away.
   @Input() embedded = false;
   @Output() patientSaved = new EventEmitter<Patient>();
   @Output() cancelled = new EventEmitter<void>();
 
- patientForm: FormGroup = this.fb.group({
-  name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-  age: [null, [Validators.required, Validators.min(0), Validators.max(150)]],
-  gender: ['', Validators.required],
-  phone: ['', [Validators.required, Validators.pattern(/^\+?[0-9]{7,15}$/)]],
-  allergies: this.fb.array([]),
-  medicalHistoryNotes: ['', Validators.maxLength(2000)],
-  treatmentPlan: this.fb.control<TreatmentPlan | null>(null)
-});
+  patientForm: FormGroup = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+    age: [null, [Validators.required, Validators.min(0), Validators.max(150)]],
+    gender: ['', Validators.required],
+    phone: ['', [Validators.required, Validators.pattern(/^\+?[0-9]{7,15}$/)]],
+    allergies: this.fb.array([]),
+    medicalHistoryNotes: ['', Validators.maxLength(2000)],
+    treatmentPlan: this.fb.control<QuadrantNotes | null>(null)
+  });
 
   isEditMode = false;
   patientId: string | null = null;
@@ -47,11 +43,13 @@ export class PatientForm implements OnInit {
   errorMessage = '';
   fieldErrors: string[] = [];
 
+  showTreatmentPlan = false;
+
   genderOptions = Object.values(Gender);
 
   ngOnInit(): void {
     if (this.embedded) {
-      return; // embedded mode is always "add new", never edit
+      return;
     }
 
     this.patientId = this.route.snapshot.paramMap.get('id');
@@ -104,18 +102,16 @@ export class PatientForm implements OnInit {
     this.allergies.removeAt(index);
   }
 
-  addNewTreatmentPlan(): void {
+  showTreatmentPlanField(): void {
     this.showTreatmentPlan = true;
     this.patientForm.get('treatmentPlan')?.setValue({});
   }
 
-  onTreatmentPlanChange(plan: TreatmentPlan | null): void {
-  this.patientForm.get('treatmentPlan')?.setValue(plan);
-
-      if (plan === null) {
-        // Checkbox cleared the plan - collapse back to just the button
-        this.showTreatmentPlan = false;
-      }
+  onTreatmentPlanChange(plan: QuadrantNotes | null): void {
+    this.patientForm.get('treatmentPlan')?.setValue(plan);
+    if (plan === null) {
+      this.showTreatmentPlan = false;
+    }
   }
 
   onSubmit(): void {
@@ -152,16 +148,15 @@ export class PatientForm implements OnInit {
         if (this.embedded) {
           this.patientSaved.emit(savedPatient);
         } else {
-            this.toastService.showSuccess(
+          this.toastService.showSuccess(
             this.isEditMode ? 'Patient details edited successfully' : 'Patient added successfully'
-              );
-            this.router.navigate(['/patients']);
+          );
+          this.router.navigate(['/patients']);
         }
       },
       error: (err) => {
         this.isSubmitting = false;
         this.handleSubmitError(err);
-        this.toastService.showError(this.errorMessage || 'Failed to save patient');
         this.cdr.markForCheck();
       }
     });

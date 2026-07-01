@@ -104,11 +104,10 @@
         (valueChange)="onTreatmentPlanChange($event)">
       </app-quadrant-diagram>
 
-      <button
-        *ngIf="!showTreatmentPlan"
-        type="button"
+      <button 
+        *ngIf="!showTreatmentPlan" type="button"
         class="btn btn-sm btn-outline-secondary"
-        (click)="addNewTreatmentPlan()">
+        (click)="showTreatmentPlanField()">
         + Add new treatment plan
       </button>
     </div>

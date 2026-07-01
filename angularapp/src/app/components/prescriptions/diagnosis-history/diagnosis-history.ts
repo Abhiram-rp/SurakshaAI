@@ -2,10 +2,10 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PatientService } from '../../../services/patient/patient-service';
-import { PrescriptionService } from '../../../services/prescription/prescription-service';
 import { Observable, map } from 'rxjs';
 import { Patient } from '../../../models/patient.model';
 import { Prescription } from '../../../models/prescription.model';
+import { RecordOfVisitService } from '../../../services/record-of-visit/record-of-vist-service';
 
 interface DiagnosisEntry {
   diagnosis: string;
@@ -23,23 +23,21 @@ export class DiagnosisHistory {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private patientService = inject(PatientService);
-  private prescriptionService = inject(PrescriptionService);
+  private recordOfVisitService = inject(RecordOfVisitService);
 
   patientId: string = this.route.snapshot.paramMap.get('id') ?? '';
 
   patient$: Observable<Patient> = this.patientService.getPatientById(this.patientId);
 
-  diagnosisEntries$: Observable<DiagnosisEntry[]> = this.prescriptionService
-    .getPrescriptionsByPatientId(this.patientId)
-    .pipe(
-      map((prescriptions: Prescription[]) =>
-        prescriptions
-          .map(p => ({ diagnosis: p.diagnosis, date: p.createdDate }))
-          // Backend already returns newest-first; this guards the contract explicitly
-          // in case ordering ever changes server-side without this component noticing.
-          .sort((a, b) => new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime())
-      )
-    );
+  diagnosisEntries$: Observable<DiagnosisEntry[]> = this.recordOfVisitService
+  .getRecordsOfVisitByPatientId(this.patientId)
+  .pipe(
+    map((records) =>
+      records
+        .map(r => ({ diagnosis: r.diagnosis, date: r.createdDate }))
+        .sort((a, b) => new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime())
+    )
+  );
 
   goBack(): void {
     this.router.navigate(['/patients', this.patientId, 'view']);

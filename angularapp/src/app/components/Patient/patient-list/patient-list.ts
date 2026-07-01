@@ -5,15 +5,12 @@ import { BehaviorSubject, Observable, combineLatest, switchMap } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { PatientFilter } from '../patient-filter/patient-filter';
 import { PatientFilterCriteria, Patient } from '../../../models/patient.model';
-import { Prescription } from '../../../models/prescription.model';
 import { PatientService } from '../../../services/patient/patient-service';
-import { PrescriptionService } from '../../../services/prescription/prescription-service';
 import { ToastService } from '../../../services/toast/toast-service';
+import { RecordOfVisitService } from '../../../services/record-of-visit/record-of-vist-service';
 
 const EMPTY_FILTER: PatientFilterCriteria = {
   searchTerm: '',
-  minAge: null,
-  maxAge: null,
   treatmentType: ''
 };
 
@@ -26,9 +23,9 @@ const EMPTY_FILTER: PatientFilterCriteria = {
 export class PatientList {
 
   private patientService = inject(PatientService);
-  private prescriptionService = inject(PrescriptionService);
   private router = inject(Router);
   private toastService = inject(ToastService);
+  private recordOfVisitService = inject(RecordOfVisitService);
 
   errorMessage = '';
 
@@ -38,21 +35,26 @@ export class PatientList {
   patientPendingDelete$ = new BehaviorSubject<Patient | null>(null);
 
   private patients$: Observable<Patient[]> = this.refresh$.pipe(
-    switchMap(() => this.patientService.getAllPatients())
-  );
+  switchMap(() => this.patientService.getAllPatients()),
+  map(patients =>
+    [...patients].sort((a, b) => {
+      if (!a.createdDate) return 1;
+      if (!b.createdDate) return -1;
+      return new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime();
+    })
+  )
+);
 
   // Map of patientId -> list of diagnoses across all their prescriptions
   private diagnosesByPatient$: Observable<Map<string, string[]>> = this.refresh$.pipe(
-  switchMap(() => this.prescriptionService.getAllPrescriptions()),
-    map((prescriptions: Prescription[]) => {
+    switchMap(() => this.recordOfVisitService.getAllRecordsOfVisit()),
+    map((records) => {
       const map = new Map<string, string[]>();
-      for (const rx of prescriptions) {
-        if (!rx.diagnosis) {
-          continue; // skip prescriptions with no diagnosis recorded
-        }
-        const existing = map.get(rx.patientId) ?? [];
-        existing.push(rx.diagnosis);
-        map.set(rx.patientId, existing);
+      for (const record of records) {
+        if (!record.diagnosis) continue;
+        const existing = map.get(record.patientId) ?? [];
+        existing.push(record.diagnosis);
+        map.set(record.patientId, existing);
       }
       return map;
     })
@@ -73,30 +75,29 @@ export class PatientList {
   }
 
   private applyFilter(
-    patients: Patient[],
-    diagnosesByPatient: Map<string, string[]>,
-    criteria: PatientFilterCriteria
-  ): Patient[] {
-    const term = criteria.searchTerm.toLowerCase();
-    const treatmentTerm = criteria.treatmentType.toLowerCase();
+  patients: Patient[],
+  diagnosesByPatient: Map<string, string[]>,
+  criteria: PatientFilterCriteria
+    ): Patient[] {
+      const term = criteria.searchTerm.toLowerCase();
+      const treatmentTerm = criteria.treatmentType.toLowerCase();
 
-    return patients.filter(patient => {
-      const matchesSearch =
-        !term ||
-        patient.name.toLowerCase().includes(term) ||
-        patient.phone.includes(term);
+      return patients.filter(patient => {
+        const matchesSearch =
+          !term ||
+          patient.name.toLowerCase().includes(term) ||
+          patient.phone.includes(term);
 
-      const matchesMinAge = criteria.minAge === null || patient.age >= criteria.minAge;
-      const matchesMaxAge = criteria.maxAge === null || patient.age <= criteria.maxAge;
+        const patientDiagnoses = (patient.id && diagnosesByPatient.get(patient.id)) || [];
+        const matchesTreatment =
+          !treatmentTerm ||
+          patientDiagnoses.some(diagnosis =>
+            diagnosis?.toLowerCase().includes(treatmentTerm)
+          );
 
-      const patientDiagnoses = (patient.id && diagnosesByPatient.get(patient.id)) || [];
-      const matchesTreatment =
-        !treatmentTerm ||
-        patientDiagnoses.some(diagnosis => diagnosis.toLowerCase().includes(treatmentTerm));
-
-      return matchesSearch && matchesMinAge && matchesMaxAge && matchesTreatment;
-    });
-  }
+        return matchesSearch && matchesTreatment;
+      });
+    }
 
   goHome(): void {
     this.router.navigate(['/']);

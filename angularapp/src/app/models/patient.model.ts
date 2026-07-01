@@ -1,32 +1,87 @@
-export enum Gender{
-    Male="MALE",
-    Female="FEMALE",
-    Other="OTHER"
+export enum Gender {
+  MALE = 'MALE',
+  FEMALE = 'FEMALE',
+  OTHER = 'OTHER'
 }
 
-export interface TreatmentPlan {
-  quadrant1?: string;   // Upper right
-  quadrant2?: string;   // Upper left
-  quadrant3?: string;   // Lower left
-  quadrant4?: string;   // Lower right
+export enum AdvisedInvestigation {
+  CBCT = 'CBCT',
+  FBS = 'FBS',
+  PPBS = 'PPBS',
+  OPG = 'OPG',
+  NONE = 'NONE'
+}
+
+export interface QuadrantNotes {
+  quadrant1?: string;
+  quadrant2?: string;
+  quadrant3?: string;
+  quadrant4?: string;
   notes?: string;
 }
 
-export interface Patient{
+export interface Patient {
+  id?: string;
+  name: string;
+  age: number;
+  gender: Gender;
+  phone: string;
+  allergies: string[];
+  medicalHistoryNotes: string;
+  treatmentPlan?: QuadrantNotes | null;
+  createdDate?: string;
+}
 
-    id?: string;
-    name: string;
-    age: number;
-    gender: Gender;
-    phone: string;
-    treatmentPlan?: TreatmentPlan;
-    allergies: string[];
-    medicalHistoryNotes: string;
+export interface MedicineItem {
+  medicineName: string;
+  dosage?: string;
+  frequency: string;
+  durationDays: number;
+}
+
+export interface RecordOfVisit {
+  id?: string;
+  patientId: string;
+  chiefComplaint: string;
+  findings?: QuadrantNotes | null;
+  medicalHistory?: string;
+  diagnosis: string;
+  treatmentPlan?: QuadrantNotes | null;
+  advice?: string;
+  advisedInvestigations?: AdvisedInvestigation[];
+  treatmentType: string;
+  medicines?: MedicineItem[];
+  followUpDate?: string;
+  createdDate?: string;
 }
 
 export interface PatientFilterCriteria {
   searchTerm: string;
-  minAge: number | null;
-  maxAge: number | null;
   treatmentType: string;
+}
+
+export enum TreatmentSpeciality {
+  ORTHODONTICS = 'ORTHODONTICS',
+  ENDODONTICS = 'ENDODONTICS',
+  PERIODONTICS = 'PERIODONTICS',
+  ORAL_AND_MAXILLOFACIAL_SURGERY = 'ORAL_AND_MAXILLOFACIAL_SURGERY',
+  PEDODONTICS = 'PEDODONTICS',
+  ORAL_MEDICINE_AND_RADIOLOGY = 'ORAL_MEDICINE_AND_RADIOLOGY',
+  GENERAL = 'GENERAL'
+}
+
+export enum PaymentMode {
+  CASH = 'CASH',
+  UPI = 'UPI'
+}
+
+export interface Payment {
+  id?: string;
+  patientId: string;
+  treatmentSpeciality: TreatmentSpeciality;
+  paymentMode: PaymentMode;
+  amountPaid: number;
+  balanceAmount: number;
+  paymentCleared: boolean;
+  createdDate?: string;
 }

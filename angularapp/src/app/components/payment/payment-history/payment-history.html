@@ -1,0 +1,57 @@
+<div class="container mt-4" style="max-width: 700px;">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Payment history</h2>
+    <button class="btn btn-link" (click)="goBack()">← Back to patient</button>
+  </div>
+
+  <p *ngIf="patient$ | async as patient" class="text-muted mb-4">
+    {{ patient.name }} · {{ patient.age }} yrs
+  </p>
+
+  <ng-container *ngIf="payments$ | async as payments; else loading">
+
+    <div *ngIf="payments.length === 0" class="alert alert-info">
+      No payment records found for this patient.
+    </div>
+
+    <div *ngFor="let payment of payments" class="payment-card">
+
+      <div class="payment-card-header">
+        <div>
+          <span class="payment-speciality">{{ formatSpeciality(payment.treatmentSpeciality) }}</span>
+          <span class="payment-date">{{ payment.createdDate | date: 'MMM d, y · h:mm a' }}</span>
+        </div>
+        <span class="payment-badge" [class.cleared]="payment.paymentCleared">
+          {{ payment.paymentCleared ? 'Cleared' : 'Pending' }}
+        </span>
+      </div>
+
+      <div class="payment-card-body">
+        <div class="payment-stat">
+          <span class="payment-stat-label">Amount paid</span>
+          <span class="payment-stat-value">₹{{ payment.amountPaid | number: '1.2-2' }}</span>
+        </div>
+        <div class="payment-stat">
+          <span class="payment-stat-label">Balance</span>
+          <span class="payment-stat-value" [class.balance-zero]="payment.balanceAmount === 0">
+            ₹{{ payment.balanceAmount | number: '1.2-2' }}
+          </span>
+        </div>
+        <div class="payment-stat">
+          <span class="payment-stat-label">Mode</span>
+          <span class="payment-stat-value">{{ payment.paymentMode }}</span>
+        </div>
+      </div>
+
+    </div>
+
+  </ng-container>
+
+  <ng-template #loading>
+    <div class="text-center my-4">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+  </ng-template>
+
+</div>

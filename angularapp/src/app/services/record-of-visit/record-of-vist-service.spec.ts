@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { PrescriptionService } from './prescription-service';
+import { RecordOfVistService } from './record-of-vist-service';
 
-describe('PrescriptionService', () => {
-  let service: PrescriptionService;
+describe('RecordOfVistService', () => {
+  let service: RecordOfVistService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(PrescriptionService);
+    service = TestBed.inject(RecordOfVistService);
   });
 
   it('should be created', () => {

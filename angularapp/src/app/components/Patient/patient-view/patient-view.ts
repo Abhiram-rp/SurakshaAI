@@ -30,6 +30,10 @@ export class PatientView {
   this.router.navigate(['/patients', this.patientId, 'diagnosis-history']);
   }
 
+  goToPaymentHistory(): void {
+  this.router.navigate(['/patients', this.patientId, 'payment-history']);
+  }
+
   goBack(): void {
     this.router.navigate(['/patients']);
   }

@@ -33,8 +33,8 @@ export class HomePage {
     // { label: 'Upload X-ray / doc', icon: 'upload', route: '/uploads/new' },
     { label: 'View patient list', icon: 'list', route: '/patients' },
     // { label: 'Schedule appointment', icon: 'calendar', route: '/appointments/new' },
-    { label: 'Write prescription', icon: 'prescription', route: '/prescriptions/new' },
-    // { label: 'Record payment', icon: 'payment', route: '/payments/new' }
+    { label: 'Record Visit', icon: 'prescription', route: '/records-of-visit/new' },
+    { label: 'Record payment', icon: 'payment', route: '/payments/new' }
   ];
 
   // Dummy data - replace with real service calls once those endpoints exist

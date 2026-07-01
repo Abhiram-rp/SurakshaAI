@@ -5,14 +5,14 @@ import { Observable, switchMap } from 'rxjs';
 import { map } from 'rxjs/operators';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
-import { Patient } from '../../../models/patient.model';
+import { Patient, RecordOfVisit } from '../../../models/patient.model';
 import { Prescription } from '../../../models/prescription.model';
 import { PatientService } from '../../../services/patient/patient-service';
-import { PrescriptionService } from '../../../services/prescription/prescription-service';
 import { ToastService } from '../../../services/toast/toast-service';
+import { RecordOfVisitService } from '../../../services/record-of-visit/record-of-vist-service';
 
 interface PrescriptionViewData {
-  prescription: Prescription;
+  record: RecordOfVisit;
   patient: Patient;
 }
 
@@ -28,7 +28,7 @@ export class PrescriptionView {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private patientService = inject(PatientService);
-  private prescriptionService = inject(PrescriptionService);
+  private recordOfVisitService = inject(RecordOfVisitService);
   private toastService = inject(ToastService);
 
   @ViewChild('rxDocument') rxDocumentRef!: ElementRef<HTMLElement>;
@@ -44,12 +44,12 @@ export class PrescriptionView {
 
   prescriptionId: string = this.route.snapshot.paramMap.get('id') ?? '';
 
-  data$: Observable<PrescriptionViewData> = this.prescriptionService
-    .getPrescriptionById(this.prescriptionId)
+  data$: Observable<PrescriptionViewData> = this.recordOfVisitService
+    .getRecordOfVisitById(this.prescriptionId)
     .pipe(
-      switchMap(prescription =>
-        this.patientService.getPatientById(prescription.patientId).pipe(
-          map(patient => ({ prescription, patient }))
+      switchMap(record =>
+        this.patientService.getPatientById(record.patientId).pipe(
+          map(patient => ({ record, patient }))
         )
       )
     );
