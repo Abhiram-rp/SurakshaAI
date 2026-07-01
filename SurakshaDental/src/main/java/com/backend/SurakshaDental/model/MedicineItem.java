@@ -16,7 +16,6 @@ public class MedicineItem {
     @NotBlank(message = "Medicine name is required")
     private String medicineName;
 
-    @NotBlank(message = "Dosage is required")
     private String dosage;          // e.g. "500mg"
 
     @NotBlank(message = "Frequency is required")

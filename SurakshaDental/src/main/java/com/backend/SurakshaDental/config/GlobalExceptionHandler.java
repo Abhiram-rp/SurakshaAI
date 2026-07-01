@@ -2,6 +2,7 @@ package com.backend.SurakshaDental.config;
 
 import com.backend.SurakshaDental.dto.ErrorResponse;
 import com.backend.SurakshaDental.exception.PatientNotFoundException;
+import com.backend.SurakshaDental.exception.PaymentNotFoundException;
 import com.backend.SurakshaDental.exception.RecordOfVisitNotFoundException;
 import com.mongodb.MongoException;
 import com.mongodb.MongoSocketException;
@@ -38,6 +39,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleRecordOfVisitNotFound(
             RecordOfVisitNotFoundException ex, HttpServletRequest request) {
 
+        return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(PaymentNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handlePaymentNotFound(
+            PaymentNotFoundException ex, HttpServletRequest request) {
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request, null);
     }
 

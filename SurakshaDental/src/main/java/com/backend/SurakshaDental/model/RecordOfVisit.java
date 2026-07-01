@@ -51,7 +51,7 @@ public class RecordOfVisit {
     @Size(max = 1000, message = "Advice cannot exceed 1000 characters")
     private String advice;
 
-    private List<String> advisedInvestigations;
+    private List<AdvisedInvestigation> advisedInvestigations;
 
     @NotBlank(message = "Treatment type is required")
     @Size(max = 200, message = "Treatment type cannot exceed 200 characters")
