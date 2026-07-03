@@ -39,6 +39,11 @@ public class PaymentController {
         return ResponseEntity.ok(paymentService.updatePayment(id, payment));
     }
 
+    @GetMapping("/pending")
+    public ResponseEntity<List<Payment>> getPendingPayments() {
+        return ResponseEntity.ok(paymentService.getPendingPayments());
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePayment(@PathVariable String id) {
         paymentService.deletePayment(id);

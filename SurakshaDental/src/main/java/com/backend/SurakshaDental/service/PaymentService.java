@@ -15,4 +15,6 @@ public interface PaymentService {
     Payment updatePayment(String id, Payment payment);
 
     void deletePayment(String id);
+
+    List<Payment> getPendingPayments();
 }

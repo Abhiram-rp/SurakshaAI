@@ -1,5 +1,6 @@
 package com.backend.SurakshaDental.service;
 import com.backend.SurakshaDental.model.Patient;
+import com.backend.SurakshaDental.model.Payment;
 
 import java.util.List;
 
@@ -12,6 +13,8 @@ public interface PatientService {
     List<Patient> getAllPatients();
 
     Patient updatePatient(String id, Patient patient);
+
+    List<Payment> getPendingPayments();
 
     void deletePatient(String id);
 }

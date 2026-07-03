@@ -11,5 +11,7 @@ public interface PaymentRepository extends MongoRepository<Payment, String> {
 
     List<Payment> findByPatientIdOrderByCreatedDateDesc(String patientId);
 
+    List<Payment> findByPaymentClearedFalseOrderByCreatedDateDesc();
+
     void deleteByPatientId(String patientId);
 }

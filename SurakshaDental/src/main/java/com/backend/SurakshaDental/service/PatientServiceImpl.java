@@ -1,6 +1,7 @@
 package com.backend.SurakshaDental.service;
 import com.backend.SurakshaDental.exception.PatientNotFoundException;
 import com.backend.SurakshaDental.model.Patient;
+import com.backend.SurakshaDental.model.Payment;
 import com.backend.SurakshaDental.repository.PatientRepository;
 import com.backend.SurakshaDental.repository.PaymentRepository;
 import com.backend.SurakshaDental.repository.RecordOfVisitRepository;
@@ -48,6 +49,11 @@ public class PatientServiceImpl implements PatientService {
         existingPatient.setTreatmentPlan(updatedPatient.getTreatmentPlan());
 
         return patientRepository.save(existingPatient);
+    }
+
+    @Override
+    public List<Payment> getPendingPayments() {
+        return paymentRepository.findByPaymentClearedFalseOrderByCreatedDateDesc();
     }
 
     @Override

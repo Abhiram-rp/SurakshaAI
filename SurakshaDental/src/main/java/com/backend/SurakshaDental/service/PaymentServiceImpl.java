@@ -71,6 +71,11 @@ public class PaymentServiceImpl implements PaymentService {
         paymentRepository.deleteById(id);
     }
 
+    @Override
+    public List<Payment> getPendingPayments() {
+        return paymentRepository.findByPaymentClearedFalseOrderByCreatedDateDesc();
+    }
+
     private void validatePatientExists(String patientId) {
         if (!patientRepository.existsById(patientId)) {
             throw new PatientNotFoundException(patientId);
