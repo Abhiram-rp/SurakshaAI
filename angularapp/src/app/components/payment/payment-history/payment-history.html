@@ -1,4 +1,4 @@
-<div class="container mt-4" style="max-width: 700px;">
+<div class="container mt-4" style="max-width: 720px;">
 
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="mb-0">Payment history</h2>
@@ -17,32 +17,133 @@
 
     <div *ngFor="let payment of payments" class="payment-card">
 
-      <div class="payment-card-header">
-        <div>
-          <span class="payment-speciality">{{ formatSpeciality(payment.treatmentSpeciality) }}</span>
-          <span class="payment-date">{{ payment.createdDate | date: 'MMM d, y · h:mm a' }}</span>
-        </div>
-        <span class="payment-badge" [class.cleared]="payment.paymentCleared">
-          {{ payment.paymentCleared ? 'Cleared' : 'Pending' }}
-        </span>
-      </div>
+      <!-- View mode -->
+      <ng-container *ngIf="editingPaymentId !== payment.id">
 
-      <div class="payment-card-body">
-        <div class="payment-stat">
-          <span class="payment-stat-label">Amount paid</span>
-          <span class="payment-stat-value">₹{{ payment.amountPaid | number: '1.2-2' }}</span>
+        <div class="payment-card-header">
+          <div>
+            <span class="payment-speciality">{{ formatSpeciality(payment.treatmentSpeciality) }}</span>
+            <span class="payment-date">{{ payment.createdDate | date: 'MMM d, y · h:mm a' }}</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="payment-badge" [class.cleared]="payment.paymentCleared">
+              {{ payment.paymentCleared ? 'Cleared' : 'Pending' }}
+            </span>
+            <button class="btn btn-sm btn-outline-secondary" (click)="startEdit(payment)">
+              Edit
+            </button>
+          </div>
         </div>
-        <div class="payment-stat">
-          <span class="payment-stat-label">Balance</span>
-          <span class="payment-stat-value" [class.balance-zero]="payment.balanceAmount === 0">
-            ₹{{ payment.balanceAmount | number: '1.2-2' }}
-          </span>
+
+        <div class="payment-card-body">
+          <div class="payment-stat">
+            <span class="payment-stat-label">Amount paid</span>
+            <span class="payment-stat-value">₹{{ payment.amountPaid | number: '1.2-2' }}</span>
+          </div>
+          <div class="payment-stat">
+            <span class="payment-stat-label">Balance</span>
+            <span class="payment-stat-value" [class.balance-zero]="payment.balanceAmount === 0">
+              ₹{{ payment.balanceAmount | number: '1.2-2' }}
+            </span>
+          </div>
+          <div class="payment-stat">
+            <span class="payment-stat-label">Mode</span>
+            <span class="payment-stat-value">{{ payment.paymentMode }}</span>
+          </div>
         </div>
-        <div class="payment-stat">
-          <span class="payment-stat-label">Mode</span>
-          <span class="payment-stat-value">{{ payment.paymentMode }}</span>
+
+      </ng-container>
+
+      <!-- Inline edit mode -->
+      <ng-container *ngIf="editingPaymentId === payment.id">
+
+        <div class="payment-card-header edit-header">
+          <span class="edit-title">Editing payment</span>
+          <button class="btn btn-sm btn-link text-secondary" (click)="cancelEdit()">
+            Cancel
+          </button>
         </div>
-      </div>
+
+        <div class="payment-edit-body" [formGroup]="editForm">
+
+          <div class="edit-row">
+            <div class="edit-field">
+              <label class="edit-label">Speciality</label>
+              <select class="form-select form-select-sm" formControlName="treatmentSpeciality"
+                      [class.is-invalid]="editForm.get('treatmentSpeciality')?.invalid && editForm.get('treatmentSpeciality')?.touched">
+                <option *ngFor="let s of specialityOptions" [value]="s">
+                  {{ formatSpecialityLabel(s) }}
+                </option>
+              </select>
+              <div class="invalid-feedback"
+                   *ngIf="editForm.get('treatmentSpeciality')?.invalid && editForm.get('treatmentSpeciality')?.touched">
+                Required.
+              </div>
+            </div>
+
+            <div class="edit-field">
+              <label class="edit-label">Mode of payment</label>
+              <div class="edit-mode-options">
+                <button *ngFor="let mode of paymentModeOptions"
+                        type="button"
+                        class="edit-mode-chip"
+                        [class.selected]="editForm.get('paymentMode')?.value === mode"
+                        (click)="editForm.get('paymentMode')?.setValue(mode)">
+                  {{ mode === 'CASH' ? '💵 Cash' : '📱 UPI' }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="edit-row">
+            <div class="edit-field">
+              <label class="edit-label">Amount paid (₹)</label>
+              <input type="number" class="form-control form-control-sm"
+                     formControlName="amountPaid" min="0"
+                     [class.is-invalid]="editForm.get('amountPaid')?.invalid && editForm.get('amountPaid')?.touched" />
+              <div class="invalid-feedback"
+                   *ngIf="editForm.get('amountPaid')?.invalid && editForm.get('amountPaid')?.touched">
+                <span *ngIf="editForm.get('amountPaid')?.errors?.['required']">Required.</span>
+                <span *ngIf="editForm.get('amountPaid')?.errors?.['negative']">Cannot be negative.</span>
+              </div>
+            </div>
+
+            <div class="edit-field">
+              <label class="edit-label">Balance amount (₹)</label>
+              <input type="number" class="form-control form-control-sm"
+                     formControlName="balanceAmount" min="0"
+                     [class.is-invalid]="editForm.get('balanceAmount')?.invalid && editForm.get('balanceAmount')?.touched" />
+              <div class="invalid-feedback"
+                   *ngIf="editForm.get('balanceAmount')?.invalid && editForm.get('balanceAmount')?.touched">
+                <span *ngIf="editForm.get('balanceAmount')?.errors?.['required']">Required.</span>
+                <span *ngIf="editForm.get('balanceAmount')?.errors?.['negative']">Cannot be negative.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="edit-clear-row">
+            <input type="checkbox" id="editCleared-{{ payment.id }}"
+                   formControlName="paymentCleared" />
+            <label for="editCleared-{{ payment.id }}">
+              Mark as payment cleared
+              <span class="edit-clear-hint">(sets balance to ₹0)</span>
+            </label>
+          </div>
+
+          <div class="edit-actions">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="cancelEdit()"
+                    [disabled]="isSaving">
+              Cancel
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="saveEdit(payment)"
+                    [disabled]="isSaving">
+              {{ isSaving ? 'Saving...' : 'Save changes' }}
+            </button>
+          </div>
+
+        </div>
+
+      </ng-container>
 
     </div>
 

@@ -27,6 +27,10 @@ export class PaymentService {
     return this.http.put<Payment>(`${this.baseUrl}/${id}`, payment);
   }
 
+  getPendingPayments(): Observable<Payment[]> {
+    return this.http.get<Payment[]>(`${this.baseUrl}/pending`);
+  }
+
   deletePayment(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
