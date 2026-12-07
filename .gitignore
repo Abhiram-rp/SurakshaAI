@@ -1,0 +1,16 @@
+# Local secrets and environment files
+.env
+**/.env
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/.pytest_cache/
+**/.ruff_cache/
+
+# Java and JavaScript build output
+**/target/
+**/node_modules/
+**/dist/
+**/.angular/
