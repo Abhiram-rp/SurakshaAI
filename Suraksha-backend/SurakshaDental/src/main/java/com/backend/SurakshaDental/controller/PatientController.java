@@ -34,6 +34,11 @@ public class PatientController {
         return ResponseEntity.ok(patients);
     }
 
+    @GetMapping("/search")
+    public ResponseEntity<List<Patient>> searchPatients(@RequestParam("q") String query) {
+        return ResponseEntity.ok(patientService.searchPatients(query));
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<Patient> updatePatient(
             @PathVariable String id,

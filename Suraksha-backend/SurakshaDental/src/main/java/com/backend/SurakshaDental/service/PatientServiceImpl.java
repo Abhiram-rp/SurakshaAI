@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -33,6 +35,21 @@ public class PatientServiceImpl implements PatientService {
     @Override
     public List<Patient> getAllPatients() {
         return patientRepository.findAll();
+    }
+
+    @Override
+    public List<Patient> searchPatients(String query) {
+        String normalizedQuery = query == null ? "" : query.trim();
+        if (normalizedQuery.isEmpty()) {
+            return List.of();
+        }
+
+        Map<String, Patient> matches = new LinkedHashMap<>();
+        patientRepository.findTop5ByNameContainingIgnoreCase(normalizedQuery)
+                .forEach(patient -> matches.put(patient.getId(), patient));
+        patientRepository.findTop5ByPhoneContaining(normalizedQuery)
+                .forEach(patient -> matches.putIfAbsent(patient.getId(), patient));
+        return matches.values().stream().limit(5).toList();
     }
 
     @Override

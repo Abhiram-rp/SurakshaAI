@@ -12,6 +12,8 @@ public interface PatientService {
 
     List<Patient> getAllPatients();
 
+    List<Patient> searchPatients(String query);
+
     Patient updatePatient(String id, Patient patient);
 
     List<Payment> getPendingPayments();

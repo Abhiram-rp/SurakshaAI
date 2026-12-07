@@ -6,6 +6,7 @@ import { map } from 'rxjs/operators';
 import { Payment } from '../../models/patient.model';
 import { PatientService } from '../../services/patient/patient-service';
 import { PaymentService } from '../../services/payment/payment-service';
+import { AiService } from '../../services/ai/ai-service';
 
 
 interface PendingPaymentEntry {
@@ -30,6 +31,7 @@ export class HomePage {
   private router = inject(Router);
   private paymentService = inject(PaymentService);
   private patientService = inject(PatientService);
+  private aiService = inject(AiService);
 
   today = new Date();
   clinicName = 'Cedarbrook Dental';
@@ -40,7 +42,8 @@ export class HomePage {
     { label: 'View patient list', icon: 'list', route: '/patients' },
     //{ label: 'Schedule appointment', icon: 'calendar', route: '/appointments/new' },
     { label: 'Record a visit', icon: 'prescription', route: '/records-of-visit/new' },
-    { label: 'Record payment', icon: 'payment', route: '/payments/new' }
+    { label: 'Record payment', icon: 'payment', route: '/payments/new' },
+    { label: 'AI clinic assistant', icon: 'assistant', route: '/assistant' }
   ];
 
   // Dummy data for stats not yet backed by real endpoints
@@ -51,12 +54,7 @@ export class HomePage {
     avgWaitTime: '12 min',
     noShowRate: '4%'
   };
-  upcomingAppointments = [
-    { time: '9:00 AM', patientName: 'Rohan Mehta', procedure: 'Root canal', dentist: 'Dr. Iyer' },
-    { time: '10:30 AM', patientName: 'Aditi Sharma', procedure: 'Cleaning', dentist: 'Dr. Iyer' },
-    { time: '11:15 AM', patientName: 'Kabir Singh', procedure: 'Filling', dentist: 'Dr. Rao' },
-    { time: '2:00 PM', patientName: 'Sam Lee', procedure: 'Consultation', dentist: 'Dr. Rao' }
-  ];
+  upcomingAppointments$ = this.aiService.getUpcomingAppointments();
 
   // Live outstanding payments — joined with patient names
   pendingPaymentEntries$: Observable<PendingPaymentEntry[]> = combineLatest([

@@ -9,6 +9,7 @@ import { DiagnosisHistory } from './components/prescriptions/diagnosis-history/d
 import { RecordOfVisitForm } from './components/record-of-visit/record-of-visit-form/record-of-visit-form';
 import { PaymentForm } from './components/payment/payment-form/payment-form';
 import { PaymentHistory } from './components/payment/payment-history/payment-history';
+import { AiAssistant } from './components/ai-assistant/ai-assistant';
 
 export const routes: Routes = [
     {path: '', component: HomePage},
@@ -27,6 +28,7 @@ export const routes: Routes = [
     //Payment records components
     {path: 'payments/new', component: PaymentForm },
     {path: 'patients/:id/payment-history', component: PaymentHistory },
+    {path: 'assistant', component: AiAssistant },
 
     //Fallback page
     {path: '**', component: ErrorPage}
