@@ -1,0 +1,66 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 2rem;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E5E1D8;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.clinic-name {
+  font-family: 'Fraunces', serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #1B3A3A;
+  line-height: 1.2;
+}
+
+.greeting {
+  font-size: 0.85rem;
+  color: #6B6B63;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.today-date {
+  font-size: 0.9rem;
+  color: #6B6B63;
+}
+
+.logout-btn {
+  background: transparent;
+  border: 1px solid #C9C5B8;
+  color: #1B3A3A;
+  padding: 0.5rem 1.1rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.logout-btn:hover {
+  background: #F1EEE4;
+  border-color: #A8A395;
+}

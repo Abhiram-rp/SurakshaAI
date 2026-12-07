@@ -1,0 +1,126 @@
+<div class="container mt-4" style="max-width: 700px;">
+
+  <h2 class="mb-4">{{ isEditMode ? 'Edit Patient' : 'Add New Patient' }}</h2>
+
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="fieldErrors.length" class="alert alert-danger">
+    <ul class="mb-0">
+      <li *ngFor="let err of fieldErrors">{{ err }}</li>
+    </ul>
+  </div>
+
+  <form [formGroup]="patientForm" (ngSubmit)="onSubmit()">
+
+    <div class="mb-3">
+      <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+      <input id="name" type="text" class="form-control" formControlName="name"
+             [class.is-invalid]="patientForm.get('name')?.invalid && patientForm.get('name')?.touched" />
+      <div class="invalid-feedback"
+           *ngIf="patientForm.get('name')?.invalid && patientForm.get('name')?.touched">
+        <span *ngIf="patientForm.get('name')?.errors?.['required']">Name is required.</span>
+        <span *ngIf="patientForm.get('name')?.errors?.['minlength']">Name must be at least 2 characters.</span>
+        <span *ngIf="patientForm.get('name')?.errors?.['maxlength']">Name cannot exceed 100 characters.</span>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="age" class="form-label">Age <span class="text-danger">*</span></label>
+      <input id="age" type="number" class="form-control" formControlName="age"
+             [class.is-invalid]="patientForm.get('age')?.invalid && patientForm.get('age')?.touched" />
+      <div class="invalid-feedback"
+           *ngIf="patientForm.get('age')?.invalid && patientForm.get('age')?.touched">
+        <span *ngIf="patientForm.get('age')?.errors?.['required']">Age is required.</span>
+        <span *ngIf="patientForm.get('age')?.errors?.['min'] || patientForm.get('age')?.errors?.['max']">
+          Age must be between 0 and 150.
+        </span>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
+      <select id="gender" class="form-select" formControlName="gender"
+              [class.is-invalid]="patientForm.get('gender')?.invalid && patientForm.get('gender')?.touched">
+        <option value="" disabled>Select gender</option>
+        <option *ngFor="let g of genderOptions" [value]="g">{{ g }}</option>
+      </select>
+      <div class="invalid-feedback"
+           *ngIf="patientForm.get('gender')?.invalid && patientForm.get('gender')?.touched">
+        Gender is required.
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="phone" class="form-label">Phone <span class="text-danger">*</span></label>
+      <input id="phone" type="text" class="form-control" formControlName="phone"
+             placeholder="e.g. +919876543210"
+             [class.is-invalid]="patientForm.get('phone')?.invalid && patientForm.get('phone')?.touched" />
+      <div class="invalid-feedback"
+           *ngIf="patientForm.get('phone')?.invalid && patientForm.get('phone')?.touched">
+        <span *ngIf="patientForm.get('phone')?.errors?.['required']">Phone number is required.</span>
+        <span *ngIf="patientForm.get('phone')?.errors?.['pattern']">
+          Phone must be 7-15 digits, optionally starting with +.
+        </span>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Allergies</label>
+
+      <div formArrayName="allergies" class="mb-2">
+        <div *ngFor="let allergyCtrl of allergies.controls; let i = index" class="input-group mb-2">
+          <input type="text" class="form-control" [formControlName]="i" placeholder="e.g. Penicillin" />
+          <button type="button" class="btn btn-outline-danger" (click)="removeAllergyField(i)">
+            Remove
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addAllergyField()">
+        + Add Allergy
+      </button>
+    </div>
+
+    <div class="mb-3">
+      <label for="medicalHistoryNotes" class="form-label">Medical History Notes</label>
+      <textarea id="medicalHistoryNotes" class="form-control" rows="4"
+                formControlName="medicalHistoryNotes"
+                [class.is-invalid]="patientForm.get('medicalHistoryNotes')?.invalid && patientForm.get('medicalHistoryNotes')?.touched">
+      </textarea>
+      <div class="invalid-feedback"
+           *ngIf="patientForm.get('medicalHistoryNotes')?.invalid && patientForm.get('medicalHistoryNotes')?.touched">
+        Cannot exceed 2000 characters.
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Treatment plan (optional)</label>
+
+      <app-quadrant-diagram
+        *ngIf="showTreatmentPlan"
+        [value]="patientForm.get('treatmentPlan')?.value"
+        (valueChange)="onTreatmentPlanChange($event)">
+      </app-quadrant-diagram>
+
+      <button 
+        *ngIf="!showTreatmentPlan" type="button"
+        class="btn btn-sm btn-outline-secondary"
+        (click)="showTreatmentPlanField()">
+        + Add new treatment plan
+      </button>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="isSubmitting">
+        Cancel
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+        {{ isSubmitting ? 'Saving...' : (isEditMode ? 'Update Patient' : 'Add Patient') }}
+      </button>
+    </div>
+
+  </form>
+
+</div>

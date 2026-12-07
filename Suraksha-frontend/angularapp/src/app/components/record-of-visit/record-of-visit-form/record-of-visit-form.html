@@ -1,0 +1,309 @@
+<div class="rov-page">
+
+  <!-- Step: choice -->
+  <ng-container *ngIf="step === 'choice'">
+    <div class="rov-choice-card">
+      <h2>New record of visit</h2>
+      <p class="rov-choice-subtitle">Who is this visit for?</p>
+      <div class="rov-choice-buttons">
+        <button class="rov-choice-btn" (click)="chooseExisting()">
+          <span class="rov-choice-icon">👤</span>
+          <span class="rov-choice-label">Existing patient</span>
+          <span class="rov-choice-hint">Search from patient list</span>
+        </button>
+        <button class="rov-choice-btn" (click)="chooseNew()">
+          <span class="rov-choice-icon">➕</span>
+          <span class="rov-choice-label">New patient</span>
+          <span class="rov-choice-hint">Register and record visit</span>
+        </button>
+      </div>
+      <button class="btn btn-link mt-3" (click)="onCancel()">Cancel</button>
+    </div>
+  </ng-container>
+
+  <!-- Step: search-existing -->
+  <ng-container *ngIf="step === 'search-existing'">
+    <div class="rov-search-card">
+      <div class="rov-section-header">
+        <h2>Find patient</h2>
+        <button class="btn btn-link" (click)="goToChoice()">← Back</button>
+      </div>
+
+      <app-patient-filter (filterChange)="onFilterChange($event)" />
+
+      <div *ngIf="filteredPatients$ | async as filteredPatients">
+        <div *ngIf="filteredPatients.length === 0" class="alert alert-info mt-3">
+          No patients found.
+        </div>
+        <button *ngFor="let patient of filteredPatients"
+                class="patient-result-row" (click)="selectExistingPatient(patient)">
+          <div class="patient-result-main">
+            <span class="patient-name">{{ patient.name }}</span>
+            <span class="patient-meta">{{ patient.age }} yrs · {{ patient.gender }}</span>
+          </div>
+          <span class="patient-phone">{{ patient.phone }}</span>
+        </button>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Step: new-patient -->
+  <ng-container *ngIf="step === 'new-patient'">
+    <div class="rov-search-card">
+      <div class="rov-section-header">
+        <h2>Add new patient</h2>
+        <button class="btn btn-link" (click)="goToChoice()">← Back</button>
+      </div>
+      <app-patient-form
+        [embedded]="true"
+        (patientSaved)="onPatientCreated($event)"
+        (cancelled)="onNewPatientCancelled()">
+      </app-patient-form>
+    </div>
+  </ng-container>
+
+  <!-- Step: write-record -->
+  <ng-container *ngIf="step === 'write-record' && selectedPatient">
+
+    <div class="rov-form-layout">
+
+      <!-- Sticky patient banner -->
+      <div class="rov-patient-banner">
+        <div class="rov-patient-info">
+          <span class="rov-patient-name">{{ selectedPatient.name }}</span>
+          <span class="rov-patient-meta">
+            {{ selectedPatient.age }} yrs · {{ selectedPatient.gender }} · {{ selectedPatient.phone }}
+          </span>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary" (click)="changePatient()">
+          Change patient
+        </button>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-danger mx-3">{{ errorMessage }}</div>
+      <div *ngIf="fieldErrors.length" class="alert alert-danger mx-3">
+        <ul class="mb-0">
+          <li *ngFor="let err of fieldErrors">{{ err }}</li>
+        </ul>
+      </div>
+
+      <form [formGroup]="recordForm" (ngSubmit)="submitRecord()">
+
+        <!-- Section 1: Chief complaint -->
+        <div class="rov-section">
+          <div class="rov-section-label">Chief complaint<span class="text-danger">*</span></div>
+          <textarea class="form-control rov-textarea-lg" rows="2"
+                    formControlName="chiefComplaint"
+                    placeholder="Describe the patient's primary complaint..."
+                    [class.is-invalid]="recordForm.get('chiefComplaint')?.invalid && recordForm.get('chiefComplaint')?.touched">
+          </textarea>
+          <div class="invalid-feedback"
+               *ngIf="recordForm.get('chiefComplaint')?.invalid && recordForm.get('chiefComplaint')?.touched">
+            <span *ngIf="recordForm.get('chiefComplaint')?.errors?.['required']">Chief complaint is required.</span>
+            <span *ngIf="recordForm.get('chiefComplaint')?.errors?.['maxlength']">Cannot exceed 1000 characters.</span>
+          </div>
+        </div>
+
+        <!-- Section 2: Findings + Medical history (side by side) -->
+        <div class="rov-section">
+          <div class="rov-section-label">Clinical findings</div>
+          <div class="rov-two-col">
+
+            <div class="rov-col">
+              <label class="rov-field-label">Findings (quadrant)</label>
+              <app-quadrant-diagram
+                *ngIf="showFindings"
+                [value]="recordForm.get('findings')?.value"
+                (valueChange)="onFindingsChange($event)">
+              </app-quadrant-diagram>
+              <button *ngIf="!showFindings" type="button"
+                      class="rov-add-btn" (click)="addFindings()">
+                + Add findings
+              </button>
+            </div>
+
+            <div class="rov-col">
+              <label class="rov-field-label">Medical history (Optional)</label>
+              <textarea class="form-control" rows="5"
+                        formControlName="medicalHistory"
+                        placeholder="Known conditions, medications, allergies...">
+              </textarea>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Section 3: Diagnosis -->
+        <div class="rov-section rov-section-accent">
+          <div class="rov-section-label">Diagnosis<span class="text-danger">*</span></div>
+          <textarea class="form-control rov-textarea-lg" rows="2"
+                    formControlName="diagnosis"
+                    placeholder="Clinical diagnosis..."
+                    [class.is-invalid]="recordForm.get('diagnosis')?.invalid && recordForm.get('diagnosis')?.touched">
+          </textarea>
+          <div class="invalid-feedback"
+               *ngIf="recordForm.get('diagnosis')?.invalid && recordForm.get('diagnosis')?.touched">
+            <span *ngIf="recordForm.get('diagnosis')?.errors?.['required']">Diagnosis is required.</span>
+          </div>
+        </div>
+
+        <!-- Section 4: Treatment plan + Type & Investigations (side by side) -->
+        <div class="rov-section">
+          <div class="rov-section-label">Treatment</div>
+          <div class="rov-two-col">
+
+            <div class="rov-col">
+              <label class="rov-field-label">Treatment plan (quadrant)</label>
+              <app-quadrant-diagram
+                *ngIf="showTreatmentPlan"
+                [value]="recordForm.get('treatmentPlan')?.value"
+                (valueChange)="onTreatmentPlanChange($event)">
+              </app-quadrant-diagram>
+              <button *ngIf="!showTreatmentPlan" type="button"
+                      class="rov-add-btn" (click)="addTreatmentPlan()">
+                + Add treatment plan
+              </button>
+            </div>
+
+            <div class="rov-col">
+              <div class="mb-3">
+                <label class="rov-field-label">Treatment type <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="treatmentType"
+                       placeholder="e.g. Root canal, Extraction, Cleaning"
+                       [class.is-invalid]="recordForm.get('treatmentType')?.invalid && recordForm.get('treatmentType')?.touched" />
+                <div class="invalid-feedback"
+                     *ngIf="recordForm.get('treatmentType')?.invalid && recordForm.get('treatmentType')?.touched">
+                  Treatment type is required.
+                </div>
+              </div>
+
+              <div>
+                <label class="rov-field-label">Advised investigations (Optional)</label>
+                <div class="investigation-options">
+                  <button *ngFor="let option of investigationOptions"
+                          type="button"
+                          class="investigation-chip"
+                          [class.selected]="isInvestigationSelected(option)"
+                          (click)="toggleInvestigation(option)">
+                    {{ formatInvestigationLabel(option) }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Section 5: Instructions + Follow-up (side by side) -->
+        <div class="rov-section">
+          <div class="rov-section-label">Patient instructions</div>
+          <div class="rov-two-col">
+
+            <div class="rov-col">
+              <label class="rov-field-label">Advice / Instructions (Optional)</label>
+              <textarea class="form-control" rows="4"
+                        formControlName="advice"
+                        placeholder="Post-treatment instructions, dietary advice...">
+              </textarea>
+            </div>
+
+            <div class="rov-col">
+              <label class="rov-field-label">Follow-up date (Optional)</label>
+              <input type="date" class="form-control" formControlName="followUpDate"
+                     [class.is-invalid]="recordForm.get('followUpDate')?.invalid && recordForm.get('followUpDate')?.touched" />
+              <div class="invalid-feedback"
+                   *ngIf="recordForm.get('followUpDate')?.invalid && recordForm.get('followUpDate')?.touched">
+                Follow-up date must be in the future.
+              </div>
+              <p class="rov-field-hint">Leave blank if no follow-up needed.</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Section 6: Medicines (collapsible) -->
+        <div class="rov-section">
+          <div class="rov-section-label">Medicines (Optional)</div>
+
+          <div formArrayName="medicines">
+            <div *ngFor="let med of medicines.controls; let i = index"
+                 [formGroupName]="i" class="medicine-card mb-3">
+
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <strong class="medicine-index">Medicine {{ i + 1 }}</strong>
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                        (click)="removeMedicineField(i)">Remove</button>
+              </div>
+
+              <div class="row g-2">
+                <div class="col-md-5">
+                  <label class="rov-field-label">Medicine name<span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" formControlName="medicineName"
+                         placeholder="e.g. Amoxicillin"
+                         [class.is-invalid]="med.get('medicineName')?.invalid && med.get('medicineName')?.touched" />
+                  <div class="invalid-feedback"
+                       *ngIf="med.get('medicineName')?.invalid && med.get('medicineName')?.touched">
+                    Medicine name cannot be empty.
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <label class="rov-field-label">Dosage (Optional)</label>
+                  <input type="text" class="form-control" formControlName="dosage"
+                         placeholder="e.g. 500mg"
+                         [class.is-invalid]="med.get('dosage')?.invalid && med.get('dosage')?.touched" />
+                  <div class="invalid-feedback"
+                       *ngIf="med.get('dosage')?.invalid && med.get('dosage')?.touched">
+                    Dosage cannot be empty.
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <label class="rov-field-label">Duration (days)<span class="text-danger">*</span></label>
+                  <input type="number" class="form-control" formControlName="durationDays" min="1"
+                         [class.is-invalid]="med.get('durationDays')?.invalid && med.get('durationDays')?.touched" />
+                  <div class="invalid-feedback"
+                       *ngIf="med.get('durationDays')?.invalid && med.get('durationDays')?.touched">
+                    <span *ngIf="med.get('durationDays')?.errors?.['required']">Required.</span>
+                    <span *ngIf="med.get('durationDays')?.errors?.['min']">Min 1 day.</span>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <label class="rov-field-label">Frequency<span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" formControlName="frequency"
+                         placeholder="e.g. Twice a day"
+                         [class.is-invalid]="med.get('frequency')?.invalid && med.get('frequency')?.touched" />
+                  <div class="invalid-feedback"
+                       *ngIf="med.get('frequency')?.invalid && med.get('frequency')?.touched">
+                    Frequency cannot be empty.
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <p *ngIf="medicines.length === 0" class="rov-field-hint mb-2">
+            No medicines added yet — click below if a prescription is needed.
+          </p>
+
+          <button type="button" class="rov-add-btn" (click)="addMedicineField()">
+            + Add medicine
+          </button>
+        </div>
+
+        <!-- Submit bar -->
+        <div class="rov-submit-bar">
+          <button type="button" class="btn btn-secondary" (click)="onCancel()"
+                  [disabled]="isSubmitting">
+            Cancel
+          </button>
+          <button type="submit" class="rov-submit-btn" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Saving...' : 'Save & preview prescription' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </ng-container>
+
+</div>

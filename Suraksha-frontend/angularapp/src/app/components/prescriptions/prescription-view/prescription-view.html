@@ -1,0 +1,94 @@
+<div class="view-page">
+
+  <!-- Toolbar - hidden on print -->
+  <div class="toolbar no-print">
+    <button class="btn-secondary" (click)="goBack()">← Back to dashboard</button>
+    <button class="btn-primary" (click)="generatePdf()" [disabled]="pdfStatus !== 'idle'">
+  {{ pdfStatus === 'generating' ? 'Generating PDF...' : pdfStatus === 'done' ? 'PDF printed.' : 'Generate prescription (PDF)' }}
+</button>
+  </div>
+
+    <ng-container *ngIf="data$ | async as data; else loading">
+      <div class="rx-document" #rxDocument>
+
+        <header class="rx-header">
+          <div class="clinic-block">
+            <h1 class="clinic-name">{{ clinicName }}</h1>
+            <p class="clinic-detail">{{ clinicAddressLine1 }}</p>
+            <p class="clinic-detail">{{ clinicAddressLine2 }}</p>
+            <p class="clinic-detail">{{ clinicContact }}</p>
+          </div>
+          <div class="meta-block">
+            <p class="doctor-name">{{ doctorName }}</p>
+            <p class="generated-date">{{ generatedAt | date: 'EEEE, MMMM d, y · h:mm a' }}</p>
+          </div>
+        </header>
+
+        <hr class="rx-divider" />
+
+        <section class="patient-strip">
+          <div>
+            <span class="field-label">Patient</span>
+            <span class="field-value">{{ data.patient.name }}</span>
+          </div>
+          <div>
+            <span class="field-label">Age</span>
+            <span class="field-value">{{ data.patient.age }}</span>
+          </div>
+          <div>
+            <span class="field-label">Mobile</span>
+            <span class="field-value">{{ data.patient.phone }}</span>
+          </div>
+        </section>
+
+        <hr class="rx-divider" />
+
+        <section class="rx-section">
+          <h2 class="section-title">Diagnosis</h2>
+          <p class="section-body">{{ data.record.diagnosis }}</p>
+        </section>
+
+        <section class="rx-section" *ngIf="data.record.medicines?.length">
+          <h2 class="section-title rx-symbol">℞ Medicines</h2>
+          <ol class="medicine-list">
+            <li *ngFor="let med of data.record.medicines">
+              <span class="medicine-name">{{ med.medicineName }}</span>
+              <span class="medicine-detail">
+                {{ med.dosage }} — {{ med.frequency }} — {{ med.durationDays }} day(s)
+              </span>
+            </li>
+          </ol>
+        </section>
+
+        <section class="rx-section" *ngIf="data.record.advice">
+          <h2 class="section-title">Instructions</h2>
+          <p class="section-body">{{ data.record.advice }}</p>
+        </section>
+
+        <section class="rx-section" *ngIf="data.record.advisedInvestigations?.length">
+          <h2 class="section-title">Advised investigations</h2>
+          <p class="section-body">
+            {{ data.record.advisedInvestigations!.join(', ').replace('_', ' ') }}
+          </p>
+        </section>
+
+        <section class="rx-section" *ngIf="data.record.followUpDate">
+          <h2 class="section-title">Follow-up</h2>
+          <p class="section-body">{{ data.record.followUpDate | date: 'EEEE, MMMM d, y' }}</p>
+        </section>
+
+        <div class="signature-block">
+          <div class="signature-line"></div>
+          <p class="signature-label">{{ doctorName }}</p>
+        </div>
+
+      </div>
+    </ng-container>
+
+  <ng-template #loading>
+    <div class="text-center my-4 no-print">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+  </ng-template>
+
+</div>

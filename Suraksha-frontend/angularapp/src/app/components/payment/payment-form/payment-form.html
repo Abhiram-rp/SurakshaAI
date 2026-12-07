@@ -1,0 +1,184 @@
+<div class="pf-page">
+
+  <!-- Step: choice -->
+  <ng-container *ngIf="step === 'choice'">
+    <div class="pf-choice-card">
+      <h2>Record payment</h2>
+      <p class="pf-choice-subtitle">Who is this payment for?</p>
+      <div class="pf-choice-buttons">
+        <button class="pf-choice-btn" (click)="chooseExisting()">
+          <span class="pf-choice-icon">👤</span>
+          <span class="pf-choice-label">Existing patient</span>
+          <span class="pf-choice-hint">Search from patient list</span>
+        </button>
+        <button class="pf-choice-btn" (click)="chooseNew()">
+          <span class="pf-choice-icon">➕</span>
+          <span class="pf-choice-label">New patient</span>
+          <span class="pf-choice-hint">Register and record payment</span>
+        </button>
+      </div>
+      <button class="btn btn-link mt-3" (click)="onCancel()">Cancel</button>
+    </div>
+  </ng-container>
+
+  <!-- Step: search-existing -->
+  <ng-container *ngIf="step === 'search-existing'">
+    <div class="pf-card">
+      <div class="pf-card-header">
+        <h2>Find patient</h2>
+        <button class="btn btn-link" (click)="goToChoice()">← Back</button>
+      </div>
+      <app-patient-filter (filterChange)="onFilterChange($event)" />
+      <div *ngIf="filteredPatients$ | async as filteredPatients">
+        <div *ngIf="filteredPatients.length === 0" class="alert alert-info mt-3">
+          No patients found.
+        </div>
+        <button *ngFor="let patient of filteredPatients"
+                class="patient-result-row" (click)="selectExistingPatient(patient)">
+          <div class="patient-result-main">
+            <span class="patient-name">{{ patient.name }}</span>
+            <span class="patient-meta">{{ patient.age }} yrs · {{ patient.gender }}</span>
+          </div>
+          <span class="patient-phone">{{ patient.phone }}</span>
+        </button>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Step: new-patient -->
+  <ng-container *ngIf="step === 'new-patient'">
+    <div class="pf-card">
+      <div class="pf-card-header">
+        <h2>Add new patient</h2>
+        <button class="btn btn-link" (click)="goToChoice()">← Back</button>
+      </div>
+      <app-patient-form
+        [embedded]="true"
+        (patientSaved)="onPatientCreated($event)"
+        (cancelled)="onNewPatientCancelled()">
+      </app-patient-form>
+    </div>
+  </ng-container>
+
+  <!-- Step: record-payment -->
+  <ng-container *ngIf="step === 'record-payment' && selectedPatient">
+    <div class="pf-form-card">
+
+      <div class="pf-patient-banner">
+        <div class="pf-patient-info">
+          <span class="pf-patient-name">{{ selectedPatient.name }}</span>
+          <span class="pf-patient-meta">
+            {{ selectedPatient.age }} yrs · {{ selectedPatient.gender }} · {{ selectedPatient.phone }}
+          </span>
+        </div>
+        <button class="btn btn-sm btn-outline-light" (click)="changePatient()">
+          Change patient
+        </button>
+      </div>
+
+      <div class="pf-form-body">
+
+        <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+        <div *ngIf="fieldErrors.length" class="alert alert-danger">
+          <ul class="mb-0">
+            <li *ngFor="let err of fieldErrors">{{ err }}</li>
+          </ul>
+        </div>
+
+        <form [formGroup]="paymentForm" (ngSubmit)="submitPayment()">
+
+          <!-- Treatment speciality -->
+          <div class="pf-section">
+            <div class="pf-section-label">Treatment</div>
+            <div class="pf-field">
+              <label class="pf-field-label">Speciality <span class="text-danger">*</span></label>
+              <select class="form-select" formControlName="treatmentSpeciality"
+                      [class.is-invalid]="paymentForm.get('treatmentSpeciality')?.invalid && paymentForm.get('treatmentSpeciality')?.touched">
+                <option value="" disabled>Select speciality</option>
+                <option *ngFor="let s of specialityOptions" [value]="s">
+                  {{ formatSpecialityLabel(s) }}
+                </option>
+              </select>
+              <div class="invalid-feedback"
+                   *ngIf="paymentForm.get('treatmentSpeciality')?.invalid && paymentForm.get('treatmentSpeciality')?.touched">
+                Speciality is required.
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode of payment -->
+          <div class="pf-section">
+            <div class="pf-section-label">Payment mode</div>
+            <div class="pf-mode-options">
+              <button *ngFor="let mode of paymentModeOptions"
+                      type="button"
+                      class="pf-mode-chip"
+                      [class.selected]="paymentForm.get('paymentMode')?.value === mode"
+                      (click)="paymentForm.get('paymentMode')?.setValue(mode)">
+                {{ mode === 'CASH' ? '💵 Cash' : '📱 UPI' }}
+              </button>
+            </div>
+            <div class="pf-validation-msg"
+                 *ngIf="paymentForm.get('paymentMode')?.invalid && paymentForm.get('paymentMode')?.touched">
+              Mode of payment is required.
+            </div>
+          </div>
+
+          <!-- Amount fields -->
+          <div class="pf-section">
+            <div class="pf-section-label">Amount</div>
+            <div class="pf-two-col">
+
+              <div class="pf-field">
+                <label class="pf-field-label">Amount paid (₹) <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="amountPaid"
+                       min="0" placeholder="0.00"
+                       [class.is-invalid]="paymentForm.get('amountPaid')?.invalid && paymentForm.get('amountPaid')?.touched" />
+                <div class="invalid-feedback"
+                     *ngIf="paymentForm.get('amountPaid')?.invalid && paymentForm.get('amountPaid')?.touched">
+                  <span *ngIf="paymentForm.get('amountPaid')?.errors?.['required']">Amount paid is required.</span>
+                  <span *ngIf="paymentForm.get('amountPaid')?.errors?.['negative']">Amount cannot be negative.</span>
+                </div>
+              </div>
+
+              <div class="pf-field">
+                <label class="pf-field-label">Balance amount (₹) <span class="text-danger">*</span></label>
+                <input type="number" class="form-control" formControlName="balanceAmount"
+                       min="0" placeholder="0.00"
+                       [class.is-invalid]="paymentForm.get('balanceAmount')?.invalid && paymentForm.get('balanceAmount')?.touched" />
+                <div class="invalid-feedback"
+                     *ngIf="paymentForm.get('balanceAmount')?.invalid && paymentForm.get('balanceAmount')?.touched">
+                  <span *ngIf="paymentForm.get('balanceAmount')?.errors?.['required']">Balance amount is required.</span>
+                  <span *ngIf="paymentForm.get('balanceAmount')?.errors?.['negative']">Balance cannot be negative.</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Clear payment checkbox -->
+            <div class="pf-clear-payment">
+              <input type="checkbox" id="paymentCleared" formControlName="paymentCleared" />
+              <label for="paymentCleared">
+                Mark as payment cleared
+                <span class="pf-clear-hint">(sets balance to ₹0)</span>
+              </label>
+            </div>
+
+          </div>
+
+          <div class="pf-submit-bar">
+            <button type="button" class="btn btn-secondary" (click)="onCancel()"
+                    [disabled]="isSubmitting">
+              Cancel
+            </button>
+            <button type="submit" class="pf-submit-btn" [disabled]="isSubmitting">
+              {{ isSubmitting ? 'Recording...' : 'Record payment' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </ng-container>
+
+</div>

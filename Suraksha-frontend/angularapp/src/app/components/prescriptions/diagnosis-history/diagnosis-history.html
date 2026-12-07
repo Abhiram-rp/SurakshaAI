@@ -1,0 +1,33 @@
+<div class="container mt-4" style="max-width: 650px;">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Past diagnoses</h2>
+    <button class="btn btn-link" (click)="goBack()">← Back to patient</button>
+  </div>
+
+  <p *ngIf="patient$ | async as patient" class="text-muted mb-4">
+    {{ patient.name }} · {{ patient.age }} yrs
+  </p>
+
+  <ng-container *ngIf="diagnosisEntries$ | async as entries; else loading">
+
+    <div *ngIf="entries.length === 0" class="alert alert-info">
+      No diagnosis history found for this patient.
+    </div>
+
+    <ul class="diagnosis-list">
+      <li *ngFor="let entry of entries" class="diagnosis-row">
+        <span class="diagnosis-date">{{ entry.date | date: 'MMM d, y' }}</span>
+        <span class="diagnosis-text">{{ entry.diagnosis }}</span>
+      </li>
+    </ul>
+
+  </ng-container>
+
+  <ng-template #loading>
+    <div class="text-center my-4">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+  </ng-template>
+
+</div>

@@ -1,0 +1,340 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap');
+
+:host {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  background: #FBF9F6;
+  min-height: 100vh;
+}
+
+/* ---- Choice screen ---- */
+
+.rov-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.rov-choice-card {
+  background: #fff;
+  border: 1px solid #E5E1D8;
+  border-radius: 12px;
+  padding: 2.5rem;
+  max-width: 500px;
+  margin: 3rem auto;
+  text-align: center;
+}
+
+.rov-choice-card h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.5rem;
+  color: #1B3A3A;
+  margin-bottom: 0.4rem;
+}
+
+.rov-choice-subtitle {
+  color: #6B6B63;
+  margin-bottom: 1.75rem;
+}
+
+.rov-choice-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.rov-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 1.25rem 1rem;
+  background: #FBF9F6;
+  border: 1.5px solid #E5E1D8;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.rov-choice-btn:hover {
+  border-color: #2D6A6A;
+  background: #E1F0EC;
+}
+
+.rov-choice-icon {
+  font-size: 1.5rem;
+}
+
+.rov-choice-label {
+  font-weight: 600;
+  color: #1B3A3A;
+  font-size: 0.95rem;
+}
+
+.rov-choice-hint {
+  font-size: 0.78rem;
+  color: #6B6B63;
+}
+
+/* ---- Search screen ---- */
+
+.rov-search-card {
+  background: #fff;
+  border: 1px solid #E5E1D8;
+  border-radius: 12px;
+  padding: 1.75rem;
+}
+
+.rov-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.rov-section-header h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 1.25rem;
+  color: #1B3A3A;
+  margin: 0;
+}
+
+.patient-result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: #FBF9F6;
+  border: 1px solid #E5E1D8;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.patient-result-row:hover {
+  background: #E1F0EC;
+  border-color: #2D6A6A;
+}
+
+.patient-result-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.patient-name { font-weight: 600; color: #1B3A3A; }
+.patient-meta { font-size: 0.8rem; color: #6B6B63; }
+.patient-phone { font-size: 0.85rem; color: #6B6B63; }
+
+/* ---- Form layout ---- */
+
+.rov-form-layout {
+  background: #fff;
+  border: 1px solid #E5E1D8;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.rov-patient-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1B3A3A;
+  padding: 0.9rem 1.5rem;
+}
+
+.rov-patient-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.rov-patient-name {
+  font-weight: 600;
+  color: #fff;
+  font-size: 1rem;
+}
+
+.rov-patient-meta {
+  font-size: 0.82rem;
+  color: #8FB3AC;
+}
+
+/* ---- Sections ---- */
+
+.rov-section {
+  padding: 1.5rem;
+  border-bottom: 1px solid #F1EEE4;
+  border-left: 3px solid transparent;
+  transition: border-left-color 0.15s;
+}
+
+.rov-section:focus-within {
+  border-left-color: #2D6A6A;
+  background: #FDFCFA;
+}
+
+.rov-section-accent {
+  background: #F4FAF8;
+}
+
+.rov-section-accent:focus-within {
+  background: #E8F4F0;
+}
+
+.rov-section-label {
+  font-family: 'Fraunces', serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #2D6A6A;
+  margin-bottom: 0.9rem;
+}
+
+.rov-field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1B3A3A;
+  margin-bottom: 0.35rem;
+}
+
+.rov-field-hint {
+  font-size: 0.78rem;
+  color: #6B6B63;
+  margin-top: 0.35rem;
+  margin-bottom: 0;
+}
+
+.rov-textarea-lg {
+  font-size: 1rem;
+  padding: 0.75rem;
+}
+
+/* ---- Two-column grid ---- */
+
+.rov-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.rov-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+/* ---- Add buttons ---- */
+
+.rov-add-btn {
+  background: transparent;
+  border: 1.5px dashed #C9C5B8;
+  color: #2D6A6A;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  width: 100%;
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.rov-add-btn:hover {
+  border-color: #2D6A6A;
+  background: #E1F0EC;
+}
+
+/* ---- Investigations ---- */
+
+.investigation-options {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.investigation-chip {
+  padding: 0.35rem 0.85rem;
+  border-radius: 20px;
+  border: 1.5px solid #C9C5B8;
+  background: #fff;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  color: #1B3A3A;
+  font-weight: 500;
+}
+
+.investigation-chip.selected {
+  background: #2D6A6A;
+  border-color: #2D6A6A;
+  color: #fff;
+}
+
+.investigation-chip:hover:not(.selected) {
+  background: #F1EEE4;
+  border-color: #A8A395;
+}
+
+/* ---- Medicines ---- */
+
+.medicine-card {
+  background: #FBF9F6;
+  border: 1px solid #E5E1D8;
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.medicine-index {
+  font-size: 0.85rem;
+  color: #2D6A6A;
+}
+
+/* ---- Submit bar ---- */
+
+.rov-submit-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  background: #F9F7F3;
+  border-top: 1px solid #E5E1D8;
+}
+
+.rov-submit-btn {
+  background: #2D6A6A;
+  color: #fff;
+  border: none;
+  padding: 0.65rem 1.75rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.rov-submit-btn:hover:not(:disabled) {
+  background: #1B3A3A;
+}
+
+.rov-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---- Responsive ---- */
+
+@media (max-width: 700px) {
+  .rov-two-col {
+    grid-template-columns: 1fr;
+  }
+  .rov-choice-buttons {
+    grid-template-columns: 1fr;
+  }
+}

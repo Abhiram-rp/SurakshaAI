@@ -1,0 +1,105 @@
+<div class="dashboard">
+  <div class="dashboard-body">
+
+    <nav class="sidebar">
+      <p class="sidebar-label">Quick actions</p>
+      <button *ngFor="let action of quickActions" class="action-btn" (click)="navigateTo(action.route)">
+        <span class="action-icon" [attr.data-icon]="action.icon"></span>
+        {{ action.label }}
+      </button>
+    </nav>
+
+    <main class="main-content">
+
+      <section class="appointments-card">
+        <div class="appointments-header">
+          <h2>Upcoming appointments</h2>
+          <span class="appointments-count">{{ upcomingAppointments.length }} today</span>
+        </div>
+        <ul class="appointments-list">
+          <li *ngFor="let appt of upcomingAppointments" class="appointment-row">
+            <span class="appt-time">{{ appt.time }}</span>
+            <span class="appt-patient">{{ appt.patientName }}</span>
+            <span class="appt-procedure">{{ appt.procedure }}</span>
+            <span class="appt-dentist">{{ appt.dentist }}</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">{{ totalPatients.label }}</span>
+          <span class="stat-value">{{ totalPatients.value }}</span>
+          <span class="stat-trend">{{ totalPatients.trend }}</span>
+        </div>
+
+        <!-- Outstanding payments card -->
+        <ng-container *ngIf="pendingPaymentEntries$ | async as entries; else loadingPayments">
+          <section class="appointments-card" style="border-left-color: #E8634A;">
+            <div class="appointments-header">
+              <h2>Outstanding payments</h2>
+              <span class="appointments-count" style="color: #E8634A;">
+                {{ entries.length }} pending
+              </span>
+            </div>
+
+            <div *ngIf="entries.length === 0" class="text-muted" style="font-size: 0.9rem;">
+              No outstanding payments — all clear! ✓
+            </div>
+
+            <ul class="appointments-list" *ngIf="entries.length > 0">
+              <li *ngFor="let entry of entries"
+                  class="appointment-row pending-payment-row"
+                  (click)="goToPaymentHistory(entry.payment.patientId)"
+                  style="cursor: pointer;">
+                <span class="appt-patient">{{ entry.patientName }}</span>
+                <span class="appt-procedure" style="text-transform: capitalize;">
+                  {{ entry.payment.treatmentSpeciality.replace('_', ' ') }}
+                </span>
+                <span class="appt-dentist" style="color: #E8634A; font-weight: 600;">
+                  ₹{{ entry.payment.balanceAmount | number: '1.2-2' }}
+                </span>
+              </li>
+            </ul>
+          </section>
+        </ng-container>
+
+        <ng-template #loadingPayments>
+          <section class="appointments-card" style="border-left-color: #E8634A;">
+            <div class="appointments-header">
+              <h2>Outstanding payments</h2>
+            </div>
+            <div class="text-center py-2">
+              <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+            </div>
+          </section>
+        </ng-template>
+
+        <div class="stat-card">
+          <span class="stat-label">{{ revenueThisMonth.label }}</span>
+          <span class="stat-value">{{ revenueThisMonth.value }}</span>
+          <span class="stat-trend stat-trend-positive">{{ revenueThisMonth.trend }}</span>
+        </div>
+      </section>
+
+      <section class="performance-card">
+        <h3>Clinic performance snapshot</h3>
+        <div class="performance-grid">
+          <div class="performance-item">
+            <span class="performance-value">{{ performanceSnapshot.chairUtilization }}%</span>
+            <span class="performance-label">Chair utilization</span>
+          </div>
+          <div class="performance-item">
+            <span class="performance-value">{{ performanceSnapshot.avgWaitTime }}</span>
+            <span class="performance-label">Avg. wait time</span>
+          </div>
+          <div class="performance-item">
+            <span class="performance-value">{{ performanceSnapshot.noShowRate }}</span>
+            <span class="performance-label">No-show rate</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
