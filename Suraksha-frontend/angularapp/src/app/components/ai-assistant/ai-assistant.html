@@ -1,0 +1,51 @@
+<main class="assistant-page">
+  <header class="assistant-header">
+    <div>
+      <button class="back-link" type="button" (click)="goHome()">← Dashboard</button>
+      <p class="eyebrow">Suraksha Dental</p>
+      <h1>AI clinic assistant</h1>
+      <p class="subtitle">Patient records, appointments, and clinic reference answers</p>
+    </div>
+    <button class="new-chat" type="button" (click)="newConversation()">New conversation</button>
+  </header>
+
+  <section class="chat-card" aria-label="AI clinic assistant conversation">
+    <div class="privacy-note">
+      Use only for clinic work. AI responses support administration and do not replace a dentist’s judgment.
+    </div>
+
+    <div class="messages" aria-live="polite">
+      <article *ngFor="let message of messages" class="message" [class.user-message]="message.role === 'user'">
+        <span class="message-label">{{ message.role === 'user' ? 'You' : 'Suraksha AI' }}</span>
+        <p>{{ message.text }}</p>
+        <div class="citations" *ngIf="message.citations?.length">
+          <strong>Sources</strong>
+          <div *ngFor="let citation of message.citations" class="citation">
+            <span>{{ citation.source }}</span>
+            <small>{{ citation.excerpt }}</small>
+          </div>
+        </div>
+        <small class="safety-notice" *ngIf="message.safetyNotice">{{ message.safetyNotice }}</small>
+      </article>
+
+      <div class="typing" *ngIf="isSending" role="status">Suraksha AI is preparing a response…</div>
+      <div class="error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</div>
+    </div>
+
+    <form class="composer" (ngSubmit)="send()">
+      <label class="sr-only" for="assistant-message">Message Suraksha AI</label>
+      <textarea
+        id="assistant-message"
+        name="message"
+        [(ngModel)]="draft"
+        (keydown.enter)="handleEnter($event)"
+        maxlength="4000"
+        rows="2"
+        placeholder="Ask about a patient, appointment, or clinic reference…"
+        [disabled]="isSending"
+      ></textarea>
+      <button type="submit" [disabled]="isSending || !draft.trim()">Send</button>
+    </form>
+    <p class="composer-hint">Do not enter information unrelated to clinic operations.</p>
+  </section>
+</main>

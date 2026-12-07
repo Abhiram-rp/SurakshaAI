@@ -16,6 +16,10 @@ public interface PatientRepository extends MongoRepository<Patient, String> {
     // Find by name (case-insensitive, partial match)
     List<Patient> findByNameContainingIgnoreCase(String name);
 
+    List<Patient> findTop5ByNameContainingIgnoreCase(String name);
+
+    List<Patient> findTop5ByPhoneContaining(String phone);
+
     // Find by gender
     List<Patient> findByGender(Gender gender);
 

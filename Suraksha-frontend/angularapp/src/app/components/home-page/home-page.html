@@ -12,18 +12,26 @@
     <main class="main-content">
 
       <section class="appointments-card">
-        <div class="appointments-header">
-          <h2>Upcoming appointments</h2>
-          <span class="appointments-count">{{ upcomingAppointments.length }} today</span>
-        </div>
-        <ul class="appointments-list">
-          <li *ngFor="let appt of upcomingAppointments" class="appointment-row">
-            <span class="appt-time">{{ appt.time }}</span>
-            <span class="appt-patient">{{ appt.patientName }}</span>
-            <span class="appt-procedure">{{ appt.procedure }}</span>
-            <span class="appt-dentist">{{ appt.dentist }}</span>
-          </li>
-        </ul>
+        <ng-container *ngIf="upcomingAppointments$ | async as appointments">
+          <div class="appointments-header">
+            <h2>Upcoming appointments</h2>
+            <span class="appointments-count">
+              {{ appointments.unavailable ? '—' : appointments.appointments.length }} upcoming
+            </span>
+          </div>
+          <p *ngIf="appointments.unavailable" class="text-muted">Appointments are unavailable. Check the AI service connection.</p>
+          <ng-container *ngIf="!appointments.unavailable">
+            <p *ngIf="appointments.appointments.length === 0" class="text-muted">No scheduled appointments.</p>
+            <ul class="appointments-list" *ngIf="appointments.appointments.length">
+              <li *ngFor="let appt of appointments.appointments" class="appointment-row">
+                <span class="appt-time">{{ appt.starts_at | date: 'shortTime' }}</span>
+                <span class="appt-patient">{{ appt.patient_name }}</span>
+                <span class="appt-procedure">{{ appt.reason }}</span>
+                <span class="appt-dentist">{{ appt.dentist }}</span>
+              </li>
+            </ul>
+          </ng-container>
+        </ng-container>
       </section>
 
       <section class="stats-grid">

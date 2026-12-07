@@ -1,0 +1,223 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: suraksha-ai-config
+data:
+  LLM_PROVIDER: gemini
+  FALLBACK_LLM_PROVIDER: groq
+  GEMINI_MODEL: gemini-3.5-flash
+  GEMINI_EMBEDDING_MODEL: gemini-embedding-001
+  GROQ_MODEL: openai/gpt-oss-20b
+  OPENAI_MODEL: gpt-4o-mini
+  OPENAI_EMBEDDING_MODEL: text-embedding-3-small
+  SPRING_API_URL: http://suraksha-backend:8080/api
+  CLINIC_TIMEZONE: Asia/Kolkata
+  AI_ALLOWED_ORIGINS: https://clinic.example.com
+  MCP_ALLOWED_HOSTS: clinic.example.com,clinic.example.com:*,suraksha-ai:8001
+  MCP_ALLOWED_ORIGINS: https://clinic.example.com
+  AI_MAX_INPUT_CHARS: "4000"
+  AI_MAX_TOOL_STEPS: "8"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  selector:
+    app: suraksha-ai-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: suraksha-ai-postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: suraksha-ai-postgres
+  template:
+    metadata:
+      labels:
+        app: suraksha-ai-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:pg16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: suraksha_ai
+            - name: POSTGRES_USER
+              value: suraksha
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: suraksha-ai-secret
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U suraksha -d suraksha_ai"]
+            initialDelaySeconds: 10
+            periodSeconds: 5
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  selector:
+    app: suraksha-ai-redis
+  ports:
+    - port: 6379
+      targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: suraksha-ai-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: suraksha-ai-redis
+  template:
+    metadata:
+      labels:
+        app: suraksha-ai-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:8-alpine
+          args: ["redis-server", "--appendonly", "yes", "--requirepass", "$(REDIS_PASSWORD)"]
+          ports:
+            - containerPort: 6379
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: suraksha-ai-secret
+                  key: REDIS_PASSWORD
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "redis-cli -a \"$REDIS_PASSWORD\" ping"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: redis-data
+          persistentVolumeClaim:
+            claimName: suraksha-ai-redis-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: suraksha-ai-redis-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: suraksha-ai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: suraksha-ai
+  template:
+    metadata:
+      labels:
+        app: suraksha-ai
+    spec:
+      containers:
+        - name: api
+          image: suraksha-ai:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8001
+          envFrom:
+            - configMapRef:
+                name: suraksha-ai-config
+          env:
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: suraksha-ai-secret
+                  key: OPENAI_API_KEY
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: suraksha-ai-secret
+                  key: GEMINI_API_KEY
+            - name: GROQ_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: suraksha-ai-secret
+                  key: GROQ_API_KEY
+            - name: AI_INGEST_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: suraksha-ai-secret
+                  key: AI_INGEST_API_KEY
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: suraksha-ai-secret
+                  key: DATABASE_URL
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: suraksha-ai-secret
+                  key: REDIS_URL
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: suraksha-ai
+spec:
+  selector:
+    app: suraksha-ai
+  ports:
+    - port: 8001
+      targetPort: 8001
+  type: ClusterIP
